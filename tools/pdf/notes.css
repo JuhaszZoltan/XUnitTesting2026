@@ -1,0 +1,127 @@
+/* A jegyzet saját tördelése: szövegesebb anyag, mint a feladatgyűjtemény.
+   A blokkok (.keep) törhetnek, de csak listaelemek és táblázatsorok között;
+   a kódblokk és az „Új elem” doboz egyben marad, a címke a tartalmával együtt. */
+.keep { break-inside: auto; }
+ul, ol { break-inside: auto; }
+li { break-inside: avoid; }
+table { break-inside: auto; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+blockquote, pre, div.sourceCode { break-inside: avoid; }
+p { orphans: 3; widows: 3; }
+p:has(+ pre), p:has(+ div.sourceCode), p:has(+ blockquote) { break-after: avoid; }
+
+/* A fejezetzáró doboz ne kerüljön egyedül új oldalra: a gyakorló feladatok
+   utolsó eleme vele megy. (Két elemmel a böngésző nem talál korábbi töréspontot,
+   és az egész listát a következő oldalra viszi.) */
+.keep:has(> ol:last-child):has(+ .keep > blockquote:first-child),
+.keep:has(> ol:last-child):has(+ .keep > blockquote:first-child) > ol,
+.keep:has(> ol:last-child):has(+ .keep > blockquote:first-child) > ol > li:last-child {
+  break-after: avoid;
+}
+
+/* Tíz vagy több elemű számozott lista: a kétjegyű sorszámnak több hely kell. */
+ol:has(> li:nth-child(10)) { padding-left: 20pt; }
+
+/* A címsor utáni bevezető bekezdés ne törjön ketté két oldal között. */
+h2 + p, h3 + p { break-inside: avoid; }
+
+/* ábrák a kiegészítőkben (teknőcgrafika): középre, vékony kerettel */
+p.figure { text-align: center; margin: 0.6em 0; break-inside: avoid; }
+p.figure img { border: 1px solid #c8c8c8; max-width: 60%; height: auto; }
+
+/* A kiegészítők feladatfeje (szint, pont, legkorábbi fejezet) és az ábra előtti
+   bekezdés ne maradjon egyedül az oldal alján. */
+p:has(> span.meta) { break-after: avoid; }
+p:has(+ p.figure) { break-after: avoid; }
+
+/* magyarázó ábrák a jegyzetben (SVG): keret nélkül, a saját méretükben */
+p.figure.diagram img { border: none; max-width: 100%; }
+
+/* A fejezetvégi összefoglaló, a „Mit ír ki?” és a kapott program kódblokkja két oldalra törhet:
+   így nem marad fél oldal üresen előtte. A sorait a page_breaks.js szakaszokba (span.seg) csomagolja:
+   oldaltörés csak két szakasz közé eshet, egy ciklus vagy egy metódus nem törik ketté. */
+.summary pre.segmented, .summary div.sourceCode:has(> pre.segmented) { break-inside: auto; }
+/* A hosszú kimeneti minta is szakaszokra oszlik: a csoportjai között törhet. */
+pre.segmented { break-inside: auto; }
+/* A code elem is blokk legyen: soron belüli elemben álló blokkok között a böngésző nem szívesen tör. */
+pre.segmented > code { display: block; }
+pre > code > span.seg { display: block; break-inside: avoid; }
+/* A szakaszolt blokk hátterét és keretét a szakaszok viselik: így nem marad üres szürke sáv az oldal alján,
+   ha a következő szakasz már a következő oldalra kerül. */
+pre.segmented { background: none; border: 0; padding: 0; }
+pre.segmented > code > span.seg { background: var(--soft); border-left: 0.6pt solid var(--line); border-right: 0.6pt solid var(--line); padding: 0 9pt !important; }
+pre.segmented > code > span.seg:first-child { border-top: 0.6pt solid var(--line); border-radius: 4pt 4pt 0 0; padding-top: 6pt !important; }
+pre.segmented > code > span.seg:last-child { border-bottom: 0.6pt solid var(--line); border-radius: 0 0 4pt 4pt; padding-bottom: 6pt !important; }
+pre.dark.segmented { background: none !important; border: 0 !important; }
+pre.dark.segmented > code > span.seg { background: #1b1d21; border-color: #1b1d21; print-color-adjust: exact; }
+
+/* Táblázat: a törés mindkét oldalán legalább három sor marad; az öt sornál rövidebb táblázat így nem törik. */
+table:not(.compare) > tbody > tr:nth-child(-n+2) { break-after: avoid; }
+table:not(.compare) > tbody > tr:nth-last-child(-n+2) { break-before: avoid; }
+
+/* A csak címkéből álló bekezdés („Működés:”) és a címsor utáni egysoros bekezdés (page_breaks.js)
+   ne maradjon egyedül az oldal alján. */
+p.label-only { break-after: avoid; }
+
+/* Borító két intézménnyel: a két címer egy magasságban, alattuk a saját nevük */
+.cover-school.cover-two { justify-content: space-between; align-items: flex-start; gap: 24pt; }
+.cover-two .cover-inst { display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
+.cover-two .cover-inst-right { align-items: flex-end; text-align: right; }
+.cover-two .cover-inst img { height: 78pt; width: auto; }
+.cover-two .cover-inst p { font-size: 11pt; }
+
+/* Színes kimeneti minta (collection_preprocess.py: <!-- színek: … --> vagy <!-- szín: … --> a ```text blokk előtt) */
+.con .c-green { color: #1a7f37; font-weight: 700; }
+.con .c-red { color: #c4281c; font-weight: 700; }
+.con .c-yellow { color: #8a5a00; font-weight: 700; }
+.con .c-cyan { color: #0b6e88; font-weight: 700; }
+.con .c-blue { color: #1f55c4; font-weight: 700; }
+.con .c-magenta { color: #9a2c9a; font-weight: 700; }
+.con .c-gray { color: #767676; }
+pre.dark, pre.dark.task-output .task-out { background: #1b1d21 !important; border-color: #1b1d21 !important; color: #dcdcdc; print-color-adjust: exact; }
+pre.dark.task-output { background: none !important; border: 0 !important; }
+pre.dark code { color: #dcdcdc; }
+.dark .c-green { color: #4ec95f; } .dark .c-red { color: #ff7b6e; } .dark .c-yellow { color: #f2cf4a; } .dark .c-cyan { color: #5cd6e8; }
+.dark .c-blue { color: #7aa7ff; } .dark .c-magenta { color: #e08ae0; } .dark .c-gray { color: #9a9a9a; }
+
+/* ábrák (![leírás](img/fig-….svg)): a kép alatt a leírás; az SVG a saját méretében, legfeljebb a hasáb szélességéig */
+figure { margin: 8pt 0 6pt 0; }
+figure img, figure svg { max-width: 100%; height: auto; }
+figcaption { display: block; font-size: 8.5pt; line-height: 1.35; color: var(--muted); margin-top: 3pt; }
+blockquote figure { margin: 6pt 0 4pt 0; }
+/* képernyőképek (img/shot-NN-….jpg; az előfeldolgozó .shot és .shot-NN osztályt ad nekik): vékony keret;
+   a kisebb képek szűkebben, hogy a betűméretük a többiéhez igazodjon */
+img.shot { border: 0.5pt solid #8a8a8a; border-radius: 2pt; }
+img.shot-01, img.shot-02 { max-width: 88%; }
+img.shot-03 { max-width: 70%; }
+img.shot-07 { max-width: 60%; }
+img.shot-08 { max-width: 62%; }
+img.shot-09 { max-width: 66%; }
+img.shot-10 { max-width: 58%; }
+img.shot-11 { max-width: 80%; }
+img.shot-12 { max-width: 68%; }
+img.shot-13 { max-width: 68%; }
+img.shot-14 { max-width: 30%; }
+
+/* hosszú doboz (<!-- pdf-breakable --> a dobozban): törhet, de csak a belső blokkjai között; a címe a tartalmával marad */
+.flow blockquote { break-inside: auto; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.flow blockquote > p:first-child { break-after: avoid; }
+figure { break-inside: avoid; }
+
+/* két kódváltozat egymás mellett (7.7): két egyforma hasáb; a pár címsora a kódjával marad */
+table.compare { table-layout: fixed; }
+table.compare th, table.compare td { width: 50%; }
+table.compare tr:has(> td[colspan]) { break-after: avoid; }
+table.compare td[colspan] { border-bottom: 0; padding-top: 7pt; padding-bottom: 0; }
+table.compare pre, table.compare div.sourceCode { margin: 2pt 0; }
+
+/* A táblázat fejsora nagybetűs, de a benne álló kód maradjon úgy, ahogy írták:
+   a C# megkülönbözteti a kis- és a nagybetűt (const, First, a == b). */
+th code { text-transform: none; letter-spacing: 0; }
+
+/* A kód vagy az ábra előtti bekezdés egyben marad: a „break-after: avoid” miatt a böngésző különben
+   végső esetben magát a bekezdést töri ketté, és az utolsó sora kerül át egyedül a kóddal. */
+p:has(+ pre), p:has(+ div.sourceCode), p:has(+ p.figure), p:has(+ figure) { break-inside: avoid; }
+/* A táblázatot bevezető lista utolsó eleme a táblázatával marad. */
+ul:has(+ table), ul:has(+ table) > li:last-child { break-after: avoid; }

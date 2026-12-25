@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GameClub.Core/GameClub.Core.csproj" />
+  <Project Path="GameClub.App/GameClub.App.csproj" />
+</Solution>
