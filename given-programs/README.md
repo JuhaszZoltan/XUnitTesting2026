@@ -16,6 +16,6 @@ A fejezetvégi „Kapott program” feladatok fájljai. Hogy mi a dolgod velük,
 | `ch10-loyalty-card` | 10 – hűségkártya | program; a hibajegyek a jegyzetben vannak |
 | `ch11-game-club` | 11 – társasjáték-klub | teljes megoldás (`GameClub.slnx`) és a követelmények (`requirements.md`) |
 
-- Az osztályokat (`StockItem.cs`, `MembershipFee.cs`…) másold a saját projektedbe, a `…Tests.cs` fájlokat a tesztprojektedbe.
+- Az osztályokat (`StockItem.cs`, `MembershipFee.cs`…) másold a saját projektedbe, a `…Tests.cs` fájlokat a tesztprojektedbe. A mosószalon két `FrmLaundry` fájlja egy Windows Forms projektbe való.
 - A tesztprojekt csak akkor fordul le, ha hivatkozik a program projektjére: *Add → Project Reference…* (1.2 feladat).
 - A programokban szándékos hibák vannak, ezeket kell megtalálnod. Kivétel a zenegép: ott a program jó, és a tesztek rosszak.

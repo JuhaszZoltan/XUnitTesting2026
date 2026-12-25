@@ -31,7 +31,7 @@ A kiadás oldaláról két fájl tölthető le (a név végén a verziószám á
 
 A jegyzet végén fogalomtár áll. Aki kevés időt szán rá, annak a jegyzet eleje („Hogyan használd?”) rövid utat javasol.
 
-A legtöbb feladat a [C# konzolos programozás](https://github.com/JuhaszZoltan/CSharpConsole2026) jegyzet egyik programjából indul ki, és annak első nyolc fejezetére épít. A Web API végpontjainak teszteléséről az [ASP.NET Core Web API](https://github.com/JuhaszZoltan/AspNetCoreWebApi2026) jegyzet 9. fejezete szól.
+A legtöbb feladat a [C# konzolos programozás](https://github.com/JuhaszZoltan/CSharpConsole2026) jegyzet egyik programjából indul ki. A kezdéshez elég annak első nyolc fejezete; később további részek is kellenek, például a kivételkezelés vagy a több projektből álló program. Hogy pontosan mi, azt a fejezetek **Előfeltétel** sora mondja meg. A Web API végpontjainak teszteléséről az [ASP.NET Core Web API](https://github.com/JuhaszZoltan/AspNetCoreWebApi2026) jegyzet 9. fejezete szól.
 
 A teszt akkor jó, ha a hibás programnál elbukik. Ezért szinte minden feladat arra is kér, hogy rontsd el a programot, és nézd meg, észreveszi-e valamelyik teszt. A feladatokhoz nincs mintamegoldás: a leírás és az **Ellenőrizd** táblázat együtt megmutatja, mikor jó a munkád.
 

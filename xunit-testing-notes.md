@@ -33,7 +33,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 
 **Mi a cél?** Aki végigdolgozza, a saját C# programjaihoz olyan teszteket ír, amelyek megtalálják a hibát, és megmutatják, hol van. Közben megtanul úgy programot írni, hogy azt tesztelni is lehessen: a számolás külön osztályba kerül, a felület (konzol, ablak) csak kérdez és kiír.
 
-**Kinek szól?** Annak, aki a [C# konzolos programozás](https://github.com/JuhaszZoltan/CSharpConsole2026) jegyzetből (a továbbiakban: **C#-jegyzet**) legalább az első nyolc fejezetet ismeri: metódust és egyszerű osztályt már írt. Tesztelni még nem kell tudnia.
+**Kinek szól?** Annak, aki a [C# konzolos programozás](https://github.com/JuhaszZoltan/CSharpConsole2026) jegyzetből (a továbbiakban: **C#-jegyzet**) legalább az első nyolc fejezetet ismeri: metódust és egyszerű osztályt már írt. A későbbi fejezetekhez több is kell belőle, például a kivételkezelés; ezt mindig a fejezet **Előfeltétel** sora mondja meg. Tesztelni még nem kell tudnia.
 
 **Hogyan épül fel?**
 
