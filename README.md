@@ -2,7 +2,7 @@
 
 Jegyzet és feladatgyűjtemény C# programok automatikus teszteléséhez, .NET 10-hez. Az első `[Fact]`-től a tesztelhető programszerkezeten át a tesztvezérelt fejlesztésig és a tesztdokumentációig vezet, konzolos és Windows Forms programokon. Annak szól, aki metódust és egyszerű osztályt már írt C#-ban; tesztelni még nem kell tudnia.
 
-**Verzió:** [0.11.1](https://github.com/JuhaszZoltan/XUnitTesting2026/releases/tag/v0.11.1) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
+**Verzió:** [0.11.2](https://github.com/JuhaszZoltan/XUnitTesting2026/releases/tag/v0.11.2) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
 **Legfrissebb verzió:** <https://github.com/JuhaszZoltan/XUnitTesting2026/releases/latest>
 

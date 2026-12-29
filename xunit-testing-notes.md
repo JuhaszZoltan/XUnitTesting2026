@@ -94,7 +94,7 @@ A **„Jó tudni”** doboz gyakorlati tanács, a sárgás hátterű **„Hátt�
 | `…` a kódban | ide a saját kódod kerül |
 
 - **Egy osztály, egy fájl;** a fájl neve egyezik az osztály nevével.
-- **Minden fájl első sora `#nullable disable`**, ahogy a C#-jegyzetben. A mintákban ezt és a tesztfájlok `namespace` sorát csak az első feladatokban írjuk ki.
+- **Minden fájl első sora `#nullable disable`**, ahogy a C#-jegyzetben. A szövegben ezt, a `namespace` sort és a `using` sorok egy részét csak ott írjuk ki, ahol először kellenek; a minták fájljaiban minden szükséges sor ott van.
 - **A minták teljes kódja** a [`samples`](samples/) mappában van, megjegyzésekkel; minden mintát egy `.slnx` fájl nyit meg a Visual Studióban. A `ch07-1-dice-game` a 7.1 feladaté, a `ch07-summary` az összefoglalásé, a `ch07-quiz` a „Zöld vagy piros?” kérdésé. A szövegben a fájl neve link a mintára; ha sorszám is áll mellette, az az ott tárgyalt rész.
 - **A minta kiindulás, nem megoldás.** A tesztprojektben az a teszt van benne, amelyet a szöveg megmutat, vagy az első a listából; a többit te írod meg. Az első fejezetekben a projekteket is készítsd el magad, később a mintát megnyitva is kezdheted.
 - **A kapott programok** a [`given-programs`](given-programs/) mappában vannak. A szövegben csak a szabályuk áll, a kódjukat a fájlból nyisd meg.
@@ -3094,6 +3094,7 @@ Négy dolog történik itt: a program **beolvas** (`txtNet.Text`), **ellenőriz*
 > - **A választógombokból szám lesz.** A `SelectedPercent()` az ablak saját metódusa: megnézi, melyik gomb van kiválasztva, és 27-et, 18-at, 5-öt vagy 0-t ad vissza. A könyvtárnak már csak ezt a számot kell ismernie.
 > - **Az üzenetablak a felületen marad.** A könyvtár hibás adatra kivételt dob (4. fejezet). Hogy ebből piros keret vagy üzenet lesz, azt az ablak dönti el.
 > - **A tesztprojekt az ablakot nem is látja**, ezért sima `net10.0` projekt lehet.
+> - **A könyvtárnak saját névtere van.** A `VatCalculator.cs` elején `namespace Invoice.Core;` áll, ezért az ablak és a tesztosztály fájljának elejére `using Invoice.Core;` kell. A következő feladatok könyvtárainál is így lesz.
 
 **Működés:**
 
@@ -3146,6 +3147,8 @@ Console.WriteLine($"Szoba: {rooms}, üres ágy: {rooms * BedsPerRoom - students}
 
 ```csharp
 using System.Globalization;
+
+namespace Trip.Core;
 
 public class TripPlan
 {
@@ -4438,7 +4441,7 @@ public static class BoardGameStore
 **Működés:**
 
 1. Folytasd a 8.1 feladat megoldását. A két játék kerüljön a tesztosztály `private static readonly` mezőjébe.
-2. `Save_TwoGames_WritesHeaderAndLines`: a kiírt szöveg pontosan a fejléc és a két sor. Az értékelésben **pont** legyen.
+2. `Save_TwoGames_WritesHeaderAndLines`: a kiírt szöveg pontosan a fejléc és a két sor. Az értékelésben **pont** legyen. A `Piaci Nap` sora `7`-tel végződik, nem `7.0`-val: a számból készült szövegben nincs fölösleges nulla.
 3. `SaveThenLoad_ReturnsSameGames`: a fenti minta.
 4. `Save_CommaInTitle_Throws`: a `Kő, papír, olló` nevű játék nem menthető, mert a sora szétesne. Jobb, ha a mentés szól, mint ha később a beolvasás.
 

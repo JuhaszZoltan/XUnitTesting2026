@@ -2,6 +2,17 @@
 
 A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását követi, a verziószámok a [Semantic Versioning](https://semver.org/lang/hu/) szerint változnak.
 
+## [0.11.2] – 2026-12-29
+
+Apró pontosítások azoknak, akik a szövegből gépelik be a kódot; a feladatok és a várt eredmények nem változtak.
+
+### Javítva
+
+- 6.1: kiderül, miért kell a `using Invoice.Core;` sor az ablak és a tesztosztály fájljának elejére.
+- 6.2 (`TripPlan`): a kódban látszik a `namespace Trip.Core;` sor is, enélkül a főprogram nem fordult.
+- 8.2: a lépés megmondja, hogy a `7.0` értékelés a kiírt szövegben `7`.
+- A jegyzet eleje, „Jelölések és szabályok”: mely sorok maradnak ki a szövegből, és hol találod meg őket.
+
 ## [0.11.1] – 2026-12-29
 
 A teljes programok a szövegből a `samples` mappába kerültek; a feladatok, a kérdések és a várt eredmények nem változtak.
@@ -31,5 +42,6 @@ Az első kiadás: mind a tizenegy fejezet és a fogalomtár kész, lektorálásr
 - Fogalomtár a jegyzet végén.
 - `given-programs`: a fejezetvégi feladatok kapott programjai, a kiadás mellől egy zipben is letölthetők.
 
+[0.11.2]: https://github.com/JuhaszZoltan/XUnitTesting2026/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/JuhaszZoltan/XUnitTesting2026/compare/v0.11...v0.11.1
 [0.11]: https://github.com/JuhaszZoltan/XUnitTesting2026/releases/tag/v0.11
