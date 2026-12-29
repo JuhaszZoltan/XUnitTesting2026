@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Baskets/Baskets.csproj" />
+  <Project Path="Baskets.Tests/Baskets.Tests.csproj" />
+</Solution>

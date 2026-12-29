@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Diary/Diary.csproj" />
+  <Project Path="Diary.Tests/Diary.Tests.csproj" />
+</Solution>

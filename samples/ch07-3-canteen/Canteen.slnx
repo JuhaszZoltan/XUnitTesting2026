@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Canteen/Canteen.csproj" />
+  <Project Path="Canteen.Tests/Canteen.Tests.csproj" />
+</Solution>

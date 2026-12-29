@@ -9,6 +9,14 @@ const SCALE = 0.9;
   const page = await browser.newPage();
   await page.goto('file://' + require('path').resolve(input));
   await page.evaluate(() => document.fonts.ready);
+  // A repó fájljaira mutató relatív hivatkozás a PDF-ben a GitHubra vezet; kiadáskor a kiadás címkéjére (release.sh),
+  // hogy a sorszámok később is pontosak maradjanak. A perjelre végződő cél mappa.
+  await page.evaluate(([repo, ref]) => {
+    for (const link of document.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (!/^(#|[a-z]+:)/i.test(href)) link.setAttribute('href', `${repo}/${href.endsWith('/') ? 'tree' : 'blob'}/${ref}/${href}`);
+    }
+  }, ['https://github.com/JuhaszZoltan/XUnitTesting2026', process.env.NOTES_REF || 'main']);
   // Ha valami szélesebb az oldalnál, a böngésző magától lekicsinyítené az egész oldalt: ezt jelezzük.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) console.error(`FIGYELEM: a tartalom ${overflow}px-lel szélesebb az oldalnál.`);

@@ -37,7 +37,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 
 **Hogyan épül fel?**
 
-- **Ismert programokat tesztelünk.** A legtöbb feladat a C#-jegyzet egyik programjából indul ki: a szökőévből, a könyvtárból, az uszodabelépőből. A program feladatát már érted, így csak a tesztelés az új. Ha a saját megoldásod nincs meg, semmi baj: a tesztelt osztály teljes kódja itt van.
+- **Ismert programokat tesztelünk.** A legtöbb feladat a C#-jegyzet egyik programjából indul ki: a szökőévből, a könyvtárból, az uszodabelépőből. A program feladatát már érted, így csak a tesztelés az új. Ha a saját megoldásod nincs meg, semmi baj: a tesztelt osztály kódja itt van, és kész projektként is megnyitható.
 - **Minden feladat egy-két új elemet hoz**, minden más már ismert.
 - **A teszt akkor jó, ha a hibás programnál elbukik.** Ezért szinte minden feladatban szándékosan elrontod a programot, és megnézed, észreveszi-e valamelyik teszt.
 - **Három részből áll.** Az első rész a tesztírás eszközeit adja (01–05.), a második a tesztelhető programszerkezetet, konzolos és Windows Forms programokon (06–08.), a harmadik a munkamódszert: mikor és mire írj tesztet (09–11.).
@@ -95,7 +95,10 @@ A **„Jó tudni”** doboz gyakorlati tanács, a sárgás hátterű **„Hátt�
 
 - **Egy osztály, egy fájl;** a fájl neve egyezik az osztály nevével.
 - **Minden fájl első sora `#nullable disable`**, ahogy a C#-jegyzetben. A mintákban ezt és a tesztfájlok `namespace` sorát csak az első feladatokban írjuk ki.
-- **A kapott programok** a `given-programs` mappában vannak. A [legfrissebb kiadás](https://github.com/JuhaszZoltan/XUnitTesting2026/releases/latest) oldaláról egy zipben letölthetők (`XUnitTestingFiles2026ByJZv….zip`).
+- **A minták teljes kódja** a [`samples`](samples/) mappában van, megjegyzésekkel; minden mintát egy `.slnx` fájl nyit meg a Visual Studióban. A `ch07-1-dice-game` a 7.1 feladaté, a `ch07-summary` az összefoglalásé, a `ch07-quiz` a „Zöld vagy piros?” kérdésé. A szövegben a fájl neve link a mintára; ha sorszám is áll mellette, az az ott tárgyalt rész.
+- **A minta kiindulás, nem megoldás.** A tesztprojektben az a teszt van benne, amelyet a szöveg megmutat, vagy az első a listából; a többit te írod meg. Az első fejezetekben a projekteket is készítsd el magad, később a mintát megnyitva is kezdheted.
+- **A kapott programok** a [`given-programs`](given-programs/) mappában vannak. A szövegben csak a szabályuk áll, a kódjukat a fájlból nyisd meg.
+- **Letöltés egyben:** mindkét mappa benne van a [legfrissebb kiadás](https://github.com/JuhaszZoltan/XUnitTesting2026/releases/latest) zipjében (`XUnitTestingFiles2026ByJZv….zip`).
 
 > **Jó tudni: ezeket látod a mintákban**
 >
@@ -138,7 +141,7 @@ Itt fárad el az ember, és itt nem fárad el a gép. Ebben a fejezetben a prób
 
 **Cél:** a C#-jegyzet 2.2 feladatának szökőévszabályát négy évszámmal próbálod ki, de nem te nézed meg az eredményt, hanem a program. Ehhez még semmilyen tesztkeretrendszer nem kell.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`YearCalculator.cs`](samples/ch01-2-leap-year/LeapYear/YearCalculator.cs)):
 
 ```csharp
 #nullable disable
@@ -191,7 +194,7 @@ rendben  2000: 400-zal is osztható
 **Működés:**
 
 1. Készíts `LeapYear` nevű konzolos projektet, benne a `YearCalculator` osztállyal. Az osztály legyen `public`.
-2. Írd meg a `Program.cs` fájlba a `Check` metódust, és hívd meg mind a négy évszámra. Az elvárt értéket **te** írod be: `Check("2024: néggyel osztható", 29, YearCalculator.FebruaryDays(2024));`.
+2. Írd meg a [`Program.cs`](samples/ch01-2-leap-year/LeapYear/Program.cs) fájlba a `Check` metódust, és hívd meg mind a négy évszámra. Az elvárt értéket **te** írod be: `Check("2024: néggyel osztható", 29, YearCalculator.FebruaryDays(2024));`.
 3. Futtasd a programot.
 
 **Ellenőrizd:**
@@ -362,10 +365,9 @@ rendben  2000: 400-zal is osztható
 
 **Cél:** eddig egy számoló metódust teszteltél. Most egy olyan osztály jön, amelynek **állapota** van: a C#-jegyzet 8.6 feladatának könyve, amelyet ki lehet kölcsönözni és vissza lehet hozni. Hat teszt írja le, hogyan kell viselkednie.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`Book.cs`](samples/ch01-4-library-book/SchoolLibrary/Book.cs)). Az adatai csak olvashatók: a könyv állapotát kívülről senki sem írhatja át.
 
 ```csharp
-#nullable disable
 public class Book
 {
     public string Title { get; }
@@ -381,32 +383,42 @@ public class Book
         Year = year;
     }
 
-    public bool Borrow()
-    {
-        if (IsBorrowed)
-        {
-            return false;
-        }
-        IsBorrowed = true;
-        BorrowCount++;
-        return true;
-    }
+    // …
+}
+```
 
-    public bool Return()
-    {
-        if (!IsBorrowed)
-        {
-            return false;
-        }
-        IsBorrowed = false;
-        return true;
-    }
+Az állapotot két metódus változtatja meg. Mindkettő megmondja, sikerült-e; ha nem, a könyv úgy marad, ahogy volt:
 
-    public override string ToString()
+```csharp
+public bool Borrow()
+{
+    if (IsBorrowed)
     {
-        string state = IsBorrowed ? " – kölcsönözve" : "";
-        return $"{Author}: {Title} ({Year}){state}";
+        return false;
     }
+    IsBorrowed = true;
+    BorrowCount++;
+    return true;
+}
+
+public bool Return()
+{
+    if (!IsBorrowed)
+    {
+        return false;
+    }
+    IsBorrowed = false;
+    return true;
+}
+```
+
+Végül a könyv szöveges alakja:
+
+```csharp
+public override string ToString()
+{
+    string state = IsBorrowed ? " – kölcsönözve" : "";
+    return $"{Author}: {Title} ({Year}){state}";
 }
 ```
 
@@ -481,7 +493,7 @@ public class Book
 
 **Cél:** ez a könyvosztály hibás, a négy tesztje mégis zöld. Kideríted, mi a baj a tesztekkel, és kijavítod őket, hogy megtalálják a hibákat.
 
-**A tesztelt osztály:** az 1.4 feladat `Book` osztálya, két elrontott metódussal:
+**A tesztelt osztály:** az 1.4 feladat `Book` osztálya, két elrontott metódussal ([`Book.cs`, 18–36. sor](samples/ch01-5-suspicious-tests/SchoolLibrary/Book.cs#L18-L36)):
 
 ```csharp
 public bool Borrow()
@@ -505,7 +517,7 @@ public bool Return()
 }
 ```
 
-**A négy teszt:**
+**A négy teszt** ([`SuspiciousTests.cs`](samples/ch01-5-suspicious-tests/SchoolLibrary.Tests/SuspiciousTests.cs)):
 
 ```csharp
 public class SuspiciousTests
@@ -595,7 +607,7 @@ public class SuspiciousTests
 - **Piros teszt:** név, `Expected` és `Actual`, sor. A program, a teszt vagy a szabály változott? Döntsd el, mielőtt javítasz.
 - **Zöld teszt:** csak akkor ér valamit, ha a hibás programnál piros lenne. Rontsd el, és nézd meg!
 
-A fejezet mintái egy példában. Az osztály:
+A fejezet mintái egy példában ([`samples/ch01-summary`](samples/ch01-summary/)). Az osztály:
 
 ```csharp
 public class WaterTank
@@ -653,7 +665,7 @@ public class WaterTankTests                            // a tesztosztály nyilv�
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch01-quiz`](samples/ch01-quiz/).
 
 **1.** Olvasónapló: a heti cél 100 oldal. Az `A`–`F` tesztek közül melyik zöld, melyik piros, és mit ír ki a piros? A pirosaknál a program hibás, vagy a teszt? Van-e olyan zöld teszt, amely semmit sem ér?
 
@@ -711,67 +723,48 @@ public class ReadingDiaryTests
         Assert.True(diary.IsGoalReached());
     }
 
-    [Fact]
-    public void D_Missing_OverGoal_IsZero()
-    {
-        ReadingDiary diary = new();
-        diary.Read(120);
+    // …
+}
+```
 
-        Assert.Equal(0, diary.Missing());
-    }
+A másik három teszt:
 
-    [Fact]
-    public void E_Missing_NothingRead()
-    {
-        ReadingDiary diary = new();
-        diary.Missing();
-    }
+```csharp
+[Fact]
+public void D_Missing_OverGoal_IsZero()
+{
+    ReadingDiary diary = new();
+    diary.Read(120);
 
-    [Fact]
-    public void F_Read_AfterTestB()
-    {
-        ReadingDiary diary = new();
-        diary.Read(10);
+    Assert.Equal(0, diary.Missing());
+}
 
-        Assert.Equal(65, diary.Pages);
-    }
+[Fact]
+public void E_Missing_NothingRead()
+{
+    ReadingDiary diary = new();
+    diary.Missing();
+}
+
+[Fact]
+public void F_Read_AfterTestB()
+{
+    ReadingDiary diary = new();
+    diary.Read(10);
+
+    Assert.Equal(65, diary.Pages);
 }
 ```
 
 ## Kapott program: raktári termék
 
-A C#-jegyzet 8.5 feladatának árukészletéből készült. A `StockItem.cs` és a `StockItemTests.cs` a jegyzet `given-programs/ch01-stock-item` mappájában van. **A tesztek jók, a program két helyen hibás.**
+A C#-jegyzet 8.5 feladatának árukészletéből készült. A két fájl: [`StockItem.cs`](given-programs/ch01-stock-item/StockItem.cs) és [`StockItemTests.cs`](given-programs/ch01-stock-item/StockItemTests.cs). **A tesztek jók, a program két helyen hibás.**
 
-```csharp
-// Raktári termék. A szabály:
-//   - rendelni kell, ha a készlet 5 db alatt van;
-//   - annyit kell rendelni, hogy a készlet 15 db legyen;
-//   - amiből nem kell rendelni, annál a rendelendő mennyiség 0.
-public class StockItem
-{
-    public const int MinStock = 5;
-    public const int TargetStock = 15;
+**A szabály:**
 
-    public string Name { get; }
-    public int Stock { get; }
-
-    public StockItem(string name, int stock)
-    {
-        Name = name;
-        Stock = stock;
-    }
-
-    public bool NeedsOrder()
-    {
-        return Stock <= MinStock;
-    }
-
-    public int OrderAmount()
-    {
-        return TargetStock - Stock;
-    }
-}
-```
+- rendelni kell, ha a készlet 5 db alatt van;
+- annyit kell rendelni, hogy a készlet 15 db legyen;
+- amiből nem kell rendelni, annál a rendelendő mennyiség 0.
 
 **Előbb értsd meg:**
 
@@ -830,7 +823,7 @@ A szökőévhez négy majdnem egyforma tesztet írtál: csak az évszám és az 
 
 **Cél:** a C#-jegyzet 2.1 feladatának osztályozója öt tesztesettel, egyetlen tesztmetódusban.
 
-**A tesztelt osztály:** 0–42 pont elégtelen, 43–57 elégséges, 58–72 közepes, 73–87 jó, 88–100 jeles. Érvénytelen pontszámra a metódus 0-t ad.
+**A tesztelt osztály:** 0–42 pont elégtelen, 43–57 elégséges, 58–72 közepes, 73–87 jó, 88–100 jeles. Érvénytelen pontszámra a metódus 0-t ad ([`Grader.cs`](samples/ch02-1-grades/TestGrades/Grader.cs)).
 
 ```csharp
 public static class Grader
@@ -962,7 +955,7 @@ public static class Grader
 
 **Cél:** a C#-jegyzet 20.3 feladatának jegyára két dologtól függ: ki veszi, és mikor. Megnézed, hogyan sorolhatod fel az összes esetet úgy, hogy egy se maradjon ki.
 
-**A tesztelt osztályok:** felnőtt 2 400 Ft, diák 1 500 Ft; 18 órától mindkettő 30% kedvezményt kap.
+**A tesztelt osztályok:** felnőtt 2 400 Ft, diák 1 500 Ft; 18 órától mindkettő 30% kedvezményt kap. A két fájl: [`TicketKind.cs`](samples/ch02-3-pool-ticket/SwimmingPool/TicketKind.cs) és [`PoolTicket.cs`](samples/ch02-3-pool-ticket/SwimmingPool/PoolTicket.cs).
 
 ```csharp
 public enum TicketKind
@@ -1054,7 +1047,7 @@ public class PoolTicket
 
 **Cél:** a C#-jegyzet 20.2 feladatának átváltója tört számokkal dolgozik. Ezeket ritkán lehet az utolsó tizedesjegyig összehasonlítani; pénznél viszont pontosan kell.
 
-**A tesztelt osztályok:**
+**A tesztelt osztályok** ([`UnitConverter.cs`](samples/ch02-4-converters/Converters/UnitConverter.cs) és [`CurrencyExchange.cs`](samples/ch02-4-converters/Converters/CurrencyExchange.cs)):
 
 ```csharp
 public static class UnitConverter
@@ -1136,7 +1129,7 @@ public static class CurrencyExchange
 - **`[InlineData]`-ba csak állandó érték kerülhet.** `TimeOnly` helyett óra és perc, `decimal` paraméterhez `m` nélküli szám.
 - **Tört számnál** add meg, hány tizedesjegyig kell egyezniük: `Assert.Equal(elvárt, tényleges, 2)`.
 
-A fejezet mintái egy példában. Az osztály:
+A fejezet mintái egy példában ([`samples/ch02-summary`](samples/ch02-summary/)). Az osztály:
 
 ```csharp
 public static class Thermometer
@@ -1189,7 +1182,7 @@ public class ThermometerTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch02-quiz`](samples/ch02-quiz/).
 
 **1.** Lift: legfeljebb hat ember **és** legfeljebb 450 kg. Az `A`–`F` adatsorok közül melyik zöld, és melyik piros? A pirosnál a program hibás, vagy a teszt?
 
@@ -1229,45 +1222,14 @@ return people > 0 && people <= 6 && totalKg < 450;
 
 ## Kapott program: könyvtári tagdíj
 
-A `MembershipFee.cs` és a `MembershipFeeTests.cs` a jegyzet `given-programs/ch02-membership-fee` mappájában van. A négy teszt zöld, a program mégis **két helyen hibás**.
+A két fájl: [`MembershipFee.cs`](given-programs/ch02-membership-fee/MembershipFee.cs) és [`MembershipFeeTests.cs`](given-programs/ch02-membership-fee/MembershipFeeTests.cs). A négy teszt zöld, a program mégis **két helyen hibás**.
 
-```csharp
-// Könyvtári beiratkozási díj egy évre. A szabály:
-//   - 15 éves korig ingyenes (a 15 évesnek is);
-//   - 16-tól 25 éves korig 1 500 Ft;
-//   - 26-tól 69 éves korig 3 000 Ft;
-//   - 70 éves kortól ingyenes.
-public static class MembershipFee
-{
-    public static int ForAge(int age)
-    {
-        if (age < 15 || age > 70)
-        {
-            return 0;
-        }
-        if (age <= 25)
-        {
-            return 1500;
-        }
-        return 3000;
-    }
-}
-```
+**A szabály** (beiratkozási díj egy évre):
 
-```csharp
-public class MembershipFeeTests
-{
-    [Theory]
-    [InlineData(10, 0)]
-    [InlineData(20, 1500)]
-    [InlineData(40, 3000)]
-    [InlineData(80, 0)]
-    public void ForAge_TypicalAges(int age, int expected)
-    {
-        Assert.Equal(expected, MembershipFee.ForAge(age));
-    }
-}
-```
+- 15 éves korig ingyenes (a 15 évesnek is);
+- 16-tól 25 éves korig 1 500 Ft;
+- 26-tól 69 éves korig 3 000 Ft;
+- 70 éves kortól ingyenes.
 
 **Előbb értsd meg:**
 
@@ -1326,7 +1288,7 @@ Eddig négy ellenőrzéssel boldogultál, és szigorúan véve egy is elég lenn
 
 **Cél:** a C#-jegyzet három szöveget készítő metódusát teszteled: az időtartam kiírását (20.2), a felhasználónevet (4.3) és a könyv adatait (8.6).
 
-**A tesztelt osztályok:** az 1.4 feladat `Book` osztálya, és ez a kettő:
+**A tesztelt osztályok:** az 1.4 feladat `Book` osztálya, és ez a kettő ([`UnitConverter.cs`](samples/ch03-1-texts/Texts/UnitConverter.cs), [`UserNames.cs`](samples/ch03-1-texts/Texts/UserNames.cs)):
 
 ```csharp
 public static class UnitConverter
@@ -1419,7 +1381,7 @@ public static class UserNames
 
 **Cél:** a C#-jegyzet 5.6 feladatának metódusai listát adnak vissza. Megvizsgálod a tartalmukat, a sorrendjüket és a darabszámukat.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`NumberTools.cs`](samples/ch03-2-number-tools/Numbers/NumberTools.cs)):
 
 ```csharp
 public static class NumberTools
@@ -1520,7 +1482,7 @@ public static class NumberTools
 
 **Cél:** a könyvtár megkeres egy könyvet a címe alapján, és kilistázza a szabad könyveket. Ha nincs találat, `null` az eredmény. A találatról azt is ellenőrzöd, hogy tényleg **az** a könyv-e, amelyiket betettél.
 
-**A tesztelt osztály:** az 1.4 feladat `Book` osztálya mellé készül:
+**A tesztelt osztály:** az 1.4 feladat `Book` osztálya mellé készül ([`Library.cs`](samples/ch03-3-library/SchoolLibrary/Library.cs)):
 
 ```csharp
 public class Library
@@ -1534,30 +1496,40 @@ public class Library
         books.Add(book);
     }
 
-    public Book FindByTitle(string title)            // null, ha nincs ilyen című könyv
-    {
-        foreach (Book book in books)
-        {
-            if (book.Title == title)
-            {
-                return book;
-            }
-        }
-        return null;
-    }
+    // …
+}
+```
 
-    public List<Book> AvailableBooks()
+A keresés egyetlen könyvet ad vissza, vagy semmit:
+
+```csharp
+public Book FindByTitle(string title)            // null, ha nincs ilyen című könyv
+{
+    foreach (Book book in books)
     {
-        List<Book> available = [];
-        foreach (Book book in books)
+        if (book.Title == title)
         {
-            if (!book.IsBorrowed)
-            {
-                available.Add(book);
-            }
+            return book;
         }
-        return available;
     }
+    return null;
+}
+```
+
+A szabad könyvekből lista készül; ha egy sincs, a lista üres:
+
+```csharp
+public List<Book> AvailableBooks()
+{
+    List<Book> available = [];
+    foreach (Book book in books)
+    {
+        if (!book.IsBorrowed)
+        {
+            available.Add(book);
+        }
+    }
+    return available;
 }
 ```
 
@@ -1678,7 +1650,7 @@ public class Library
 - **A teszt az első elbukott ellenőrzésnél megáll.**
 - **Két osztálypéldány nem egyenlő attól, hogy az adataik egyformák;** két rekord igen.
 
-A fejezet mintái egy példában. Az osztály:
+A fejezet mintái egy példában ([`samples/ch03-summary`](samples/ch03-summary/)). Az osztály:
 
 ```csharp
 public class Playlist
@@ -1735,7 +1707,7 @@ public class PlaylistTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch03-quiz`](samples/ch03-quiz/).
 
 **1.** A `Book` az 1.4 feladat osztálya. Melyik teszt zöld, és melyik piros?
 
@@ -1764,28 +1736,34 @@ public class QuizTests
         Assert.Equal(first, second);
     }
 
-    [Fact]
-    public void D()
-    {
-        Book first = new("Tüskevár", "Fekete István", 1957);
-        Book second = first;
-        second.Borrow();
-        Assert.Same(first, second);
-        Assert.True(first.IsBorrowed);
-    }
+    // …
+}
+```
 
-    [Fact]
-    public void E()
-    {
-        List<string> names = [""];
-        Assert.Empty(names);
-    }
+A másik három teszt:
 
-    [Fact]
-    public void F()
-    {
-        Assert.Contains("vár", "Tüskevár");
-    }
+```csharp
+[Fact]
+public void D()
+{
+    Book first = new("Tüskevár", "Fekete István", 1957);
+    Book second = first;
+    second.Borrow();
+    Assert.Same(first, second);
+    Assert.True(first.IsBorrowed);
+}
+
+[Fact]
+public void E()
+{
+    List<string> names = [""];
+    Assert.Empty(names);
+}
+
+[Fact]
+public void F()
+{
+    Assert.Contains("vár", "Tüskevár");
 }
 ```
 
@@ -1793,35 +1771,13 @@ public class QuizTests
 
 ## Kapott program: bevásárlólista
 
-A `ShoppingList.cs` a jegyzet `given-programs/ch03-shopping-list` mappájában van. Ehhez már **nem kapsz tesztet**, csak a szabályt és a programot. Két hiba van benne.
+Ehhez már **nem kapsz tesztet**, csak a szabályt és a programot ([`ShoppingList.cs`](given-programs/ch03-shopping-list/ShoppingList.cs)). Két hiba van benne.
 
-```csharp
-// Bevásárlólista. A szabály:
-//   - Add: a tétel széleiről levágja a szóközöket; üres vagy csak szóközből álló tételt nem vesz fel;
-//   - Remove: törli a tételt, és igazat ad vissza; ha nincs ilyen tétel, a lista nem változik, az eredmény hamis;
-//   - a tételek a felvétel sorrendjében állnak.
-public class ShoppingList
-{
-    private readonly List<string> items = [];
+**A szabály:**
 
-    public List<string> Items => items;
-
-    public void Add(string item)
-    {
-        if (item == "")
-        {
-            return;
-        }
-        items.Add(item.Trim());
-    }
-
-    public bool Remove(string item)
-    {
-        items.Remove(item);
-        return true;
-    }
-}
-```
+- `Add`: a tétel széleiről levágja a szóközöket; üres vagy csak szóközből álló tételt nem vesz fel;
+- `Remove`: törli a tételt, és igazat ad vissza; ha nincs ilyen tétel, a lista nem változik, az eredmény hamis;
+- a tételek a felvétel sorrendjében állnak.
 
 **Előbb értsd meg:**
 
@@ -1880,7 +1836,7 @@ Egy jó osztály nem engedi magát elrontani: a negatív adományt, az üres nev
 
 **Cél:** a C#-jegyzet 10.3 feladatának `Donation` osztálya hibás adatból nem készít objektumot. A tesztek ezt írják le.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`Donation.cs`](samples/ch04-1-donations/Donations/Donation.cs)):
 
 ```csharp
 public class Donation
@@ -2027,7 +1983,7 @@ public class Donation
 
 **Cél:** a C#-jegyzet 25.2 feladatának boltjában egy sikertelen eladás után sem a készlet, sem a bevétel nem változhat. A kivétel megérkezése tehát csak a teszt fele.
 
-**A tesztelt osztályok** (a kedvezmény most kimaradt belőlük):
+**A tesztelt osztályok** (a kedvezmény most kimaradt belőlük; [`Product.cs`](samples/ch04-3-shop/Shop/Product.cs) és [`Register.cs`](samples/ch04-3-shop/Shop/Register.cs)):
 
 ```csharp
 public class Product
@@ -2124,7 +2080,7 @@ public class Register
 
 **Cél:** a C#-jegyzet 25.1 feladatának értelmezője szövegből készít albumot. A hibás sorok fajtáit adatsorokban gyűjtöd össze, fájl nélkül.
 
-**A tesztelt osztály** (az `Album` négy csak olvasható tulajdonság és egy konstruktor):
+**A tesztelt osztály** ([`AlbumParser.cs`](samples/ch04-4-album-parser/Music/AlbumParser.cs); az [`Album.cs`](samples/ch04-4-album-parser/Music/Album.cs) négy csak olvasható tulajdonság és egy konstruktor):
 
 ```csharp
 public static class AlbumParser
@@ -2184,7 +2140,7 @@ public static class AlbumParser
 - **`Assert.Multiple`** minden ellenőrzést lefuttat, és az összes hibát jelenti.
 - **A nem várt kivételtől a teszt magától piros.**
 
-A fejezet mintái egy példában. Az osztály:
+A fejezet mintái egy példában ([`samples/ch04-summary`](samples/ch04-summary/)). Az osztály:
 
 ```csharp
 public class Kettle
@@ -2240,7 +2196,7 @@ public class KettleTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch04-quiz`](samples/ch04-quiz/).
 
 **1.** Persely: melyik teszt zöld, melyik piros, és miért? A pirosaknál a program hibás, vagy a teszt?
 
@@ -2297,87 +2253,52 @@ public class MoneyBoxTests
         Assert.Throws<InvalidOperationException>(() => box.Take(200));
     }
 
-    [Fact]
-    public void D()
-    {
-        MoneyBox box = new();
-        box.Put(200);
+    // …
+}
+```
 
-        Assert.Throws<InvalidOperationException>(() => box.Take(300));
-        Assert.Equal(200, box.Amount);
-    }
+A másik három teszt:
 
-    [Fact]
-    public void E()
-    {
-        MoneyBox box = new();
-        box.Put(-100);
+```csharp
+[Fact]
+public void D()
+{
+    MoneyBox box = new();
+    box.Put(200);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => box.Put(0));
-    }
+    Assert.Throws<InvalidOperationException>(() => box.Take(300));
+    Assert.Equal(200, box.Amount);
+}
 
-    [Fact]
-    public void F()
-    {
-        MoneyBox box = new();
-        box.Put(200);
+[Fact]
+public void E()
+{
+    MoneyBox box = new();
+    box.Put(-100);
 
-        box.Take(200);
-    }
+    Assert.Throws<ArgumentOutOfRangeException>(() => box.Put(0));
+}
+
+[Fact]
+public void F()
+{
+    MoneyBox box = new();
+    box.Put(200);
+
+    box.Take(200);
 }
 ```
 
 ## Kapott program: uszodabérlet
 
-A `SwimPass.cs` a jegyzet `given-programs/ch04-swim-pass` mappájában van. A szabály a fájl elején áll. **Három hiba** van benne; teszt nincs hozzá.
+A programban ([`SwimPass.cs`](given-programs/ch04-swim-pass/SwimPass.cs)) **három hiba** van; teszt nincs hozzá.
 
-```csharp
-// Uszodabérlet. A szabály:
-//   - a tulajdonos neve nem lehet üres: ArgumentException;
-//   - a bérlet 1–50 alkalomra szól, más számra ArgumentOutOfRangeException;
-//   - Use: egy alkalom felhasználása; ha nincs több alkalom: InvalidOperationException,
-//     és a hátralévő alkalmak száma nem változik;
-//   - Extend: további alkalmak (felső határ nélkül); nem pozitív számra ArgumentOutOfRangeException.
-public class SwimPass
-{
-    public const int MaxEntries = 50;
+**A szabály:**
 
-    public string Owner { get; }
-    public int EntriesLeft { get; private set; }
-
-    public SwimPass(string owner, int entries)
-    {
-        if (owner == "")
-        {
-            throw new ArgumentException("A név nem lehet üres.", nameof(owner));
-        }
-        if (entries < 0 || entries > MaxEntries)
-        {
-            throw new ArgumentOutOfRangeException(nameof(entries), entries, "1 és 50 közötti szám kell.");
-        }
-        Owner = owner;
-        EntriesLeft = entries;
-    }
-
-    public void Use()
-    {
-        EntriesLeft--;
-        if (EntriesLeft < 0)
-        {
-            throw new InvalidOperationException("Nincs több alkalom a bérleten.");
-        }
-    }
-
-    public void Extend(int entries)
-    {
-        if (entries <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(entries), entries, "Csak pozitív szám adható hozzá.");
-        }
-        EntriesLeft += entries;
-    }
-}
-```
+- a tulajdonos neve nem lehet üres: `ArgumentException`;
+- a bérlet 1–50 alkalomra szól, más számra `ArgumentOutOfRangeException`;
+- `Use`: egy alkalom felhasználása; ha nincs több alkalom, `InvalidOperationException`, és a hátralévő alkalmak száma nem változik;
+- `Extend`: további alkalmak, felső határ nélkül; nem pozitív számra `ArgumentOutOfRangeException`.
 
 **Előbb értsd meg:**
 
@@ -2435,7 +2356,7 @@ Az 1.4 feladatban hatszor írtad le ugyanazt a sort: `Book book = new("Tüskevá
 
 **Cél:** egy bevásárlókosár négy tesztje ugyanabból a helyzetből indul: két tétel van a kosárban. Ezt csak egyszer írod le.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`Basket.cs`](samples/ch05-1-basket/Baskets/Basket.cs)):
 
 ```csharp
 public class Basket
@@ -2520,7 +2441,7 @@ public class Basket
 
 **Cél:** két tanóra ütközését vizsgálod időpontokkal, és szünetek listájával is dolgozol. Az `[InlineData]` egyiket sem tudja (2.3), a `[MemberData]` igen.
 
-**A tesztelt osztályok:**
+**A tesztelt osztályok** ([`Lesson.cs`](samples/ch05-2-lessons/Schedule/Lesson.cs) és [`Timetable.cs`](samples/ch05-2-lessons/Schedule/Timetable.cs)):
 
 ```csharp
 public class Lesson
@@ -2621,7 +2542,7 @@ public static class Timetable
 
 **Cél:** egy napló fájlba ír. A tesztek ideiglenes fájlt használnak, és nem hagynak szemetet maguk után.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`DiaryFile.cs`](samples/ch05-3-diary/Diary/DiaryFile.cs)):
 
 ```csharp
 public class DiaryFile
@@ -2703,7 +2624,7 @@ public class DiaryFile
 
 **Cél:** egy helyesírás-ellenőrző szótárának betöltése egy másodpercig tart. Négy teszt négyszer töltené be; megoldod, hogy egyszer is elég legyen.
 
-**A tesztelt osztály** (a várakozás egy nagy szótár betöltését utánozza):
+**A tesztelt osztály** ([`WordList.cs`](samples/ch05-4-word-list/SpellChecker/WordList.cs); a várakozás egy nagy szótár betöltését utánozza):
 
 ```csharp
 public class WordList
@@ -2781,7 +2702,7 @@ public class WordList
 
 **Cél:** két teszt külön-külön zöld, együtt futtatva az egyik piros. Megkeresed az okát, és a programot alakítod át úgy, hogy a tesztek ne zavarják egymást.
 
-**A tesztelt osztály:** a futók rajtszámot kapnak, mint a C#-jegyzet 20.1 feladatában.
+**A tesztelt osztály:** a futók rajtszámot kapnak, mint a C#-jegyzet 20.1 feladatában ([`Runner.cs`](samples/ch05-5-race/Race/Runner.cs)).
 
 ```csharp
 public class Runner
@@ -2800,7 +2721,7 @@ public class Runner
 }
 ```
 
-**A két teszt:**
+**A két teszt** ([`RunnerTests.cs`](samples/ch05-5-race/Race.Tests/RunnerTests.cs)):
 
 ```csharp
 public class RunnerTests
@@ -2880,7 +2801,7 @@ A harmadik teszt többet mond, mint amiért írtuk: az eredeti programmal egy d�
 - **`ITestOutputHelper`:** kiírás tesztből.
 - **Önálló teszt:** egyedül, együtt és bármilyen sorrendben ugyanazt adja. Ellensége a közös, írható adat.
 
-A fejezet mintái egy példában. Az osztály:
+A fejezet mintái egy példában ([`samples/ch05-summary`](samples/ch05-summary/)). Az osztály:
 
 ```csharp
 public class Fridge
@@ -2939,7 +2860,7 @@ public class FridgeTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch05-quiz`](samples/ch05-quiz/).
 
 **1.** Eredményjelző: melyik teszt zöld, melyik piros? (A `D` két adatsora két teszt.) Melyiknek az eredménye függ attól, hogy a többi lefutott-e előtte?
 
@@ -2992,112 +2913,47 @@ public class ScoreboardTests
         Assert.Equal(2, board.Home);
     }
 
-    [Fact]
-    public void C()
+    // …
+}
+```
+
+A többi teszt:
+
+```csharp
+[Fact]
+public void C()
+{
+    Assert.Equal(0, board.Home);
+}
+
+[Theory]
+[InlineData(1)]
+[InlineData(3)]
+public void D(int goals)
+{
+    for (int i = 0; i < goals; i++)
     {
-        Assert.Equal(0, board.Home);
+        board.AwayGoal();
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(3)]
-    public void D(int goals)
-    {
-        for (int i = 0; i < goals; i++)
-        {
-            board.AwayGoal();
-        }
+    Assert.Equal(goals, board.Away);
+}
 
-        Assert.Equal(goals, board.Away);
-    }
-
-    [Fact]
-    public void E()
-    {
-        Assert.Equal(1, Scoreboard.Boards);
-    }
+[Fact]
+public void E()
+{
+    Assert.Equal(1, Scoreboard.Boards);
 }
 ```
 
 ## Kapott program: zenegép
 
-Most a **program jó, és a tesztek rosszak**. A `Jukebox.cs` és a `JukeboxTests.cs` a jegyzet `given-programs/ch05-jukebox` mappájában van.
+Most a **program jó, és a tesztek rosszak**. A két fájl: [`Jukebox.cs`](given-programs/ch05-jukebox/Jukebox.cs) és [`JukeboxTests.cs`](given-programs/ch05-jukebox/JukeboxTests.cs).
 
-```csharp
-// Zenegép. A szabály:
-//   - Insert: a bedobott pénz hozzáadódik az egyenleghez;
-//   - Play: egy szám 100 Ft; ha van rá pénz, levonja, felveszi a címet a lejátszottak közé, és igazat ad;
-//     ha nincs, hamisat ad, és semmi sem változik.
-public class Jukebox
-{
-    public const int PricePerSong = 100;
+**A szabály:**
 
-    private readonly List<string> played = [];
-
-    public int Credit { get; private set; }
-    public List<string> Played => played.ToList();
-
-    public void Insert(int amount)
-    {
-        Credit += amount;
-    }
-
-    public bool Play(string title)
-    {
-        if (Credit < PricePerSong)
-        {
-            return false;
-        }
-        Credit -= PricePerSong;
-        played.Add(title);
-        return true;
-    }
-}
-```
-
-```csharp
-public class JukeboxTests
-{
-    private static readonly Jukebox jukebox = new();
-
-    [Fact]
-    public void Test1_NewJukebox_HasNoCredit()
-    {
-        Assert.Equal(0, jukebox.Credit);
-    }
-
-    [Fact]
-    public void Test2_Insert_IncreasesCredit()
-    {
-        jukebox.Insert(200);
-
-        Assert.Equal(200, jukebox.Credit);
-    }
-
-    [Fact]
-    public void Test3_Play_DecreasesCredit()
-    {
-        jukebox.Play("Papírhajó");
-
-        Assert.Equal(100, jukebox.Credit);
-    }
-
-    [Fact]
-    public void Test4_Play_TitleIsRemembered()
-    {
-        jukebox.Play("Két megálló");
-
-        List<string> expected = ["Papírhajó", "Két megálló"];
-        Assert.Equal(expected, jukebox.Played);
-    }
-
-    [Fact]
-    public void Test5_Play_NoCredit_IsRefused()
-    {
-        Assert.False(jukebox.Play("Glass"));
-    }
-}
-```
+- `Insert`: a bedobott pénz hozzáadódik az egyenleghez;
+- `Play`: egy szám 100 Ft; ha van rá pénz, levonja, felveszi a címet a lejátszottak közé, és igazat ad; ha nincs, hamisat ad, és semmi sem változik.
 
 **Előbb értsd meg:**
 
@@ -3156,7 +3012,7 @@ Ebben a fejezetben a programot alakítod át úgy, hogy tesztelni lehessen. A re
 
 **Cél:** a GUI-gyűjtemény 3.3 feladatában a gomb eseménykezelője számolja ki az áfát. Kiemeled onnan, és az „Ellenőrizd” táblázatot átadod a gépnek.
 
-**A kiinduló program** (az ablak osztálya, ahogy sokan megírják):
+**A kiinduló program** (az ablak osztálya, ahogy sokan megírják; [`FrmInvoice.cs`, 12–38. sor](samples/ch06-1-invoice-before/Invoice/FrmInvoice.cs#L12-L38)):
 
 ```csharp
 private void BtnCalculate_Click(object sender, EventArgs e)
@@ -3201,6 +3057,8 @@ Négy dolog történik itt: a program **beolvas** (`txtNet.Text`), **ellenőriz*
 > | `Invoice.Core` | Class Library | a számolás és a szabályok | senkire |
 > | `Invoice.Tests` | xUnit Test Project | a tesztek | `Invoice.Core` |
 >
+> A könyvtár osztálya ([`VatCalculator.cs`](samples/ch06-1-invoice/Invoice.Core/VatCalculator.cs)):
+>
 > ```csharp
 > public static class VatCalculator
 > {
@@ -3216,7 +3074,7 @@ Négy dolog történik itt: a program **beolvas** (`txtNet.Text`), **ellenőriz*
 > }
 > ```
 >
-> Az ablakban ennyi marad:
+> Az ablakban ennyi marad ([`FrmInvoice.cs`](samples/ch06-1-invoice/Invoice/FrmInvoice.cs)):
 >
 > ```csharp
 > private void BtnCalculate_Click(object sender, EventArgs e)
@@ -3284,7 +3142,7 @@ int rooms = (int)Math.Ceiling((double)students / BedsPerRoom);
 Console.WriteLine($"Szoba: {rooms}, üres ágy: {rooms * BedsPerRoom - students}");
 ```
 
-**Az átalakított program.** A `Trip.Core` könyvtárban:
+**Az átalakított program.** A `Trip.Core` könyvtárban ([`TripPlan.cs`](samples/ch06-2-trip/Trip.Core/TripPlan.cs)):
 
 ```csharp
 using System.Globalization;
@@ -3316,7 +3174,7 @@ public class TripPlan
 }
 ```
 
-A `Trip` projekt főprogramja:
+A `Trip` projekt főprogramja ([`Program.cs`](samples/ch06-2-trip/Trip/Program.cs)):
 
 ```csharp
 using Trip.Core;
@@ -3381,7 +3239,7 @@ Console.WriteLine($"Szoba: {plan.Rooms}, üres ágy: {plan.EmptyBeds}");
 
 **Cél:** a GUI-gyűjtemény 3.5 feladatában az ablak nemcsak számol, hanem **emlékszik** is: melyik ital van kiválasztva, van-e benne citrom. Ez az állapot most egy objektumba költözik, és a kényes szabályt (citrom csak teához jár) teszt védi.
 
-**A tesztelt osztály** (`Coffee.Core`; a `Drink` felsorolás három értéke: `Coffee`, `Cocoa`, `Tea`):
+**A tesztelt osztály** a `Coffee.Core` könyvtárban ([`CoffeeOrder.cs`](samples/ch06-3-coffee/Coffee.Core/CoffeeOrder.cs); a `Drink` felsorolás három értéke: `Coffee`, `Cocoa`, `Tea`). Az árak, és amire a rendelés emlékszik:
 
 ```csharp
 public class CoffeeOrder
@@ -3398,39 +3256,49 @@ public class CoffeeOrder
 
     public bool CanHaveLemon => Drink == Drink.Tea;
 
-    public void ChooseDrink(Drink drink)
-    {
-        Drink = drink;
-        if (!CanHaveLemon)
-        {
-            HasLemon = false;
-        }
-    }
+    // …
+}
+```
 
-    public void SetLemon(bool wanted)
-    {
-        if (wanted && !CanHaveLemon)
-        {
-            throw new InvalidOperationException("Citrom csak teához kérhető.");
-        }
-        HasLemon = wanted;
-    }
+A cukor és a tej szabadon állítható (`set`), az ital és a citrom nem: ezekhez szabály tartozik, ezért csak metódussal változtathatók meg.
 
-    public int Total
+```csharp
+public void ChooseDrink(Drink drink)
+{
+    Drink = drink;
+    if (!CanHaveLemon)
     {
-        get
+        HasLemon = false;
+    }
+}
+
+public void SetLemon(bool wanted)
+{
+    if (wanted && !CanHaveLemon)
+    {
+        throw new InvalidOperationException("Citrom csak teához kérhető.");
+    }
+    HasLemon = wanted;
+}
+```
+
+A végösszeg mindig az aktuális állapotból számolódik:
+
+```csharp
+public int Total
+{
+    get
+    {
+        int total = Drink switch
         {
-            int total = Drink switch
-            {
-                Drink.Coffee => CoffeePrice,
-                Drink.Cocoa => CocoaPrice,
-                _ => TeaPrice,
-            };
-            total += HasSugar ? ExtraPrice : 0;
-            total += HasMilk ? ExtraPrice : 0;
-            total += HasLemon ? ExtraPrice : 0;
-            return total;
-        }
+            Drink.Coffee => CoffeePrice,
+            Drink.Cocoa => CocoaPrice,
+            _ => TeaPrice,
+        };
+        total += HasSugar ? ExtraPrice : 0;
+        total += HasMilk ? ExtraPrice : 0;
+        total += HasLemon ? ExtraPrice : 0;
+        return total;
     }
 }
 ```
@@ -3439,7 +3307,7 @@ public class CoffeeOrder
 >
 > <!-- pdf-breakable -->
 >
-> Az ablak minden eseménye két dolgot tesz: **átadja** a változást a rendelésnek, aztán **megmutatja**, milyen lett.
+> Az ablak ([`FrmCoffee.cs`](samples/ch06-3-coffee/Coffee/FrmCoffee.cs)) minden eseménye két dolgot tesz: **átadja** a változást a rendelésnek, aztán **megmutatja**, milyen lett.
 >
 > ```csharp
 > private void RdbDrink_CheckedChanged(object sender, EventArgs e)
@@ -3499,7 +3367,7 @@ public class CoffeeOrder
 
 **Cél:** a GUI-gyűjtemény 2.7 feladatának (Dolgozatpontok) számolása már külön osztályban van, de ugyanabban a projektben, mint az ablak. Megoldod, hogy így is tesztelhető legyen.
 
-**A tesztelt osztály** a `TestScores` nevű Windows Forms projektben:
+**A tesztelt osztály** a `TestScores` nevű Windows Forms projektben ([`ScoreSheet.cs`](samples/ch06-4-test-scores/TestScores/ScoreSheet.cs)):
 
 ```csharp
 public class ScoreSheet
@@ -3584,7 +3452,7 @@ public class ScoreSheet
 - **Ablakos projekt teszteléséhez** a tesztprojekt is `net10.0-windows` legyen.
 - **A kiszervezés után a régi program „Ellenőrizd” táblázatából tesztek lesznek.**
 
-A fejezet mintája kicsiben: egy fotónyomtató automata rendelése, amelyet egy ablak és egy konzolos program is használhatna.
+A fejezet mintája kicsiben ([`samples/ch06-summary`](samples/ch06-summary/)): egy fotónyomtató automata rendelése, amelyet egy ablak és egy konzolos program is használhatna.
 
 ```csharp
 public class PhotoOrder
@@ -3637,7 +3505,7 @@ public class PhotoOrderTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch06-quiz`](samples/ch06-quiz/).
 
 **1.** Melyik teszt zöld egy magyar nyelvű gépen? Melyiké változik meg egy angol nyelvű gépen?
 
@@ -3688,47 +3556,13 @@ e) a lista rendezése pontszám szerint
 
 ## Kapott program: mosószalon
 
-A `FrmLaundry.cs` és a `FrmLaundry.Designer.cs` a jegyzet `given-programs/ch06-laundry` mappájában van. A szabály a fájl elején áll. A program fut, de **két hiba** van a számolásában, és minden egyetlen eseménykezelőben van.
+Egy ablakot kapsz: [`FrmLaundry.cs`](given-programs/ch06-laundry/FrmLaundry.cs) és [`FrmLaundry.Designer.cs`](given-programs/ch06-laundry/FrmLaundry.Designer.cs). A program fut, de **két hiba** van a számolásában, és minden egyetlen eseménykezelőben van.
 
-```csharp
-// Mosószalon
-// Egy mosás ára: 30 fokon 900 Ft, 60 fokon 1100 Ft, 90 fokon 1300 Ft; egyszerre 1-4 gép használható.
-// Szárítás: minden megkezdett 10 perc 150 Ft; 0 perc is választható.
-// 3000 Ft-tól (a 3000 Ft is) 10% kedvezmény jár az egész összegre.
+**A szabály:**
 
-namespace Laundry;
-
-public partial class FrmLaundry : Form
-{
-    public FrmLaundry()
-    {
-        InitializeComponent();
-    }
-
-    private void BtnTotal_Click(object sender, EventArgs e)
-    {
-        int price = 900;
-        if (rdb60.Checked)
-        {
-            price = 1100;
-        }
-        if (rdb90.Checked)
-        {
-            price = 1300;
-        }
-
-        int total = price * (int)nudMachines.Value;
-        int minutes = (int)nudDrying.Value;
-        total += (minutes / 10 + 1) * 150;
-
-        if (total > 3000)
-        {
-            total = total * 90 / 100;
-        }
-        txtTotal.Text = total + " Ft";
-    }
-}
-```
+- egy mosás ára 30 fokon 900 Ft, 60 fokon 1100 Ft, 90 fokon 1300 Ft; egyszerre 1–4 gép használható;
+- szárítás: minden megkezdett 10 perc 150 Ft; 0 perc is választható;
+- 3000 Ft-tól (a 3000 Ft is) 10% kedvezmény jár az egész összegre.
 
 **Előbb értsd meg:**
 
@@ -3789,7 +3623,7 @@ A megoldás mindig ugyanaz: a véletlent, az időt és a külvilágot a program 
 
 **Cél:** a C#-jegyzet 24.4 feladatának kockajátéka. A szabály: aki hatost dob, újra dob, amíg el nem éri a 20 pontot. Hogyan ellenőrzöd, ha nem tudod, mikor jön hatos?
 
-**A tesztelt osztály** (a kockáról csak annyit tud, hogy lehet vele dobni):
+**A tesztelt osztály** a kockáról csak annyit tud, hogy lehet vele dobni ([`IDice.cs`](samples/ch07-1-dice-game/DiceGame/IDice.cs)):
 
 ```csharp
 public interface IDice
@@ -3797,6 +3631,8 @@ public interface IDice
     int Roll();
 }
 ```
+
+A játék a kockát és a játékosok nevét a konstruktorban kapja ([`Game.cs`](samples/ch07-1-dice-game/DiceGame/Game.cs)). A `current` mondja meg, ki következik:
 
 ```csharp
 public class Game
@@ -3822,28 +3658,34 @@ public class Game
         return scores[players.IndexOf(player)];
     }
 
-    // egy játékos köre: hatos után újra dob, amíg el nem éri a célt
-    public void PlayTurn()
+    // …
+}
+```
+
+A szabály egyetlen metódusban van:
+
+```csharp
+// egy játékos köre: hatos után újra dob, amíg el nem éri a célt
+public void PlayTurn()
+{
+    if (Winner != null)
     {
-        if (Winner != null)
-        {
-            throw new InvalidOperationException("A játéknak már vége.");
-        }
-
-        int roll;
-        do
-        {
-            roll = dice.Roll();
-            scores[current] += roll;
-        }
-        while (roll == 6 && scores[current] < Goal);
-
-        if (scores[current] >= Goal)
-        {
-            Winner = players[current];
-        }
-        current = (current + 1) % players.Count;
+        throw new InvalidOperationException("A játéknak már vége.");
     }
+
+    int roll;
+    do
+    {
+        roll = dice.Roll();
+        scores[current] += roll;
+    }
+    while (roll == 6 && scores[current] < Goal);
+
+    if (scores[current] >= Goal)
+    {
+        Winner = players[current];
+    }
+    current = (current + 1) % players.Count;
 }
 ```
 
@@ -3851,7 +3693,7 @@ public class Game
 >
 > <!-- pdf-breakable -->
 >
-> Élesben a játék egy `RandomDice` objektumot kap, amely a `Random` osztállyal dob. A tesztben egy olyat, amely előre megadott számokat „dob”:
+> Élesben a játék egy `RandomDice` objektumot kap, amely a `Random` osztállyal dob ([`RandomDice.cs`](samples/ch07-1-dice-game/DiceGame/RandomDice.cs)). A tesztben egy olyat, amely előre megadott számokat „dob” ([`ScriptedDice.cs`](samples/ch07-1-dice-game/DiceGame.Tests/ScriptedDice.cs)):
 >
 > ```csharp
 > public class ScriptedDice : IDice
@@ -3915,7 +3757,7 @@ public class Game
 
 **Cél:** a könyvtár késedelmi díja napi 50 Ft, legfeljebb 2000. A díj attól függ, milyen nap van ma, a tesztnek mégis holnap is zöldnek kell lennie.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`Loan.cs`](samples/ch07-2-library-fees/LibraryFees/Loan.cs)):
 
 ```csharp
 public class Loan
@@ -3996,7 +3838,7 @@ Az utolsó két sor tanulsága: **dátummal ne számolj kézzel.** Használd a `
 
 **Cél:** az iskolai menzán 7 és 10 óra között lehet ebédet rendelni a következő tanítási napra. Az osztály több metódusa is használja az időt, ráadásul az idő a hívások között telik. Ide már nem elég egy paraméter.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`OrderDesk.cs`](samples/ch07-3-canteen/Canteen/OrderDesk.cs)). Az órát a konstruktorban kapja, a nyitvatartás két állandó:
 
 ```csharp
 public class OrderDesk
@@ -4014,31 +3856,41 @@ public class OrderDesk
         this.clock = clock;
     }
 
-    public bool IsOpen
-    {
-        get
-        {
-            TimeOnly time = TimeOnly.FromDateTime(clock.GetLocalNow().DateTime);
-            return time >= Opening && time < Closing;
-        }
-    }
+    // …
+}
+```
 
-    // ebédet a következő tanítási napra lehet rendelni; visszaadja, melyik napra szól
-    public DateOnly Order(string name)
-    {
-        if (!IsOpen)
-        {
-            throw new InvalidOperationException("Rendelni 7 és 10 óra között lehet.");
-        }
-        names.Add(name);
+Nyitva van-e? Attól függ, mit mutat az óra a kérdés pillanatában. A 10:00 már nem fér bele:
 
-        DateOnly day = DateOnly.FromDateTime(clock.GetLocalNow().DateTime).AddDays(1);
-        while (day.DayOfWeek == DayOfWeek.Saturday || day.DayOfWeek == DayOfWeek.Sunday)
-        {
-            day = day.AddDays(1);
-        }
-        return day;
+```csharp
+public bool IsOpen
+{
+    get
+    {
+        TimeOnly time = TimeOnly.FromDateTime(clock.GetLocalNow().DateTime);
+        return time >= Opening && time < Closing;
     }
+}
+```
+
+A rendelés kétszer is megnézi az órát: egyszer a nyitvatartás, egyszer a mai nap miatt.
+
+```csharp
+// ebédet a következő tanítási napra lehet rendelni; visszaadja, melyik napra szól
+public DateOnly Order(string name)
+{
+    if (!IsOpen)
+    {
+        throw new InvalidOperationException("Rendelni 7 és 10 óra között lehet.");
+    }
+    names.Add(name);
+
+    DateOnly day = DateOnly.FromDateTime(clock.GetLocalNow().DateTime).AddDays(1);
+    while (day.DayOfWeek == DayOfWeek.Saturday || day.DayOfWeek == DayOfWeek.Sunday)
+    {
+        day = day.AddDays(1);
+    }
+    return day;
 }
 ```
 
@@ -4053,7 +3905,7 @@ public class OrderDesk
 > OrderDesk desk = new(new FakeClock(2027, 1, 14, 9, 59));        // tesztben: mindig 9:59
 > ```
 >
-> A próbaórát a tesztprojektbe írod:
+> A próbaórát a tesztprojektbe írod ([`FakeClock.cs`](samples/ch07-3-canteen/Canteen.Tests/FakeClock.cs)):
 >
 > ```csharp
 > public class FakeClock : TimeProvider
@@ -4110,7 +3962,7 @@ public class OrderDesk
 
 **Cél:** a könyvtár emlékeztetőt küld annak, akinek holnap jár le a könyve. A teszt nem küldhet igazi SMS-t, mégis tudnia kell, kinek ment volna.
 
-**A tesztelt osztály** (a `BorrowedBook` rekord: cím, telefonszám, határidő):
+**A tesztelt osztály** ([`ReminderService.cs`](samples/ch07-4-reminders/Reminders/ReminderService.cs); a `BorrowedBook` rekord: cím, telefonszám, határidő). Előtte a felület, amelyet használ ([`IMessageSender.cs`](samples/ch07-4-reminders/Reminders/IMessageSender.cs)):
 
 ```csharp
 public interface IMessageSender
@@ -4205,7 +4057,7 @@ public class ReminderService
 
 **Cél:** a lottósorsolás eredményét nem lehet megjósolni. A **szabályait** viszont ismered: öt különböző szám, 1 és 90 között, növekvő sorrendben. Ezeket ellenőrzöd, sok húzáson.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`LotteryDraw.cs`](samples/ch07-5-lottery/Lottery/LotteryDraw.cs)):
 
 ```csharp
 public static class LotteryDraw
@@ -4286,7 +4138,7 @@ public static class LotteryDraw
 - **Válaszoló helyettesítő (stub):** megmondod, mit adjon. **Feljegyző helyettesítő (spy):** megnézed, mit kapott.
 - **Véletlen eredmény:** a szabályait ellenőrizd sok futáson, rögzített kezdőértékkel, és nézd meg a két szélső értéket is.
 
-A fejezet mintája kicsiben:
+A fejezet mintája kicsiben ([`samples/ch07-summary`](samples/ch07-summary/)):
 
 ```csharp
 public class Greeter
@@ -4335,7 +4187,7 @@ public class GreeterTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch07-quiz`](samples/ch07-quiz/).
 
 **1.** Az alábbi öt teszt ma jó eséllyel mind zöld. Melyek azok, amelyek **mindig** zöldek lesznek? Melyik lesz egyszer csak piros, és mikor?
 
@@ -4375,38 +4227,13 @@ public class CouponTests
 
 ## Kapott program: szerencsekerék
 
-A `LuckyWheel.cs` a jegyzet `given-programs/ch07-lucky-wheel` mappájában van. A szabály a fájl elején áll. **Három hiba** van benne, de így, ahogy van, egyiket sem tudod teszttel kimutatni.
+Egy kávézó szerencsekereke: [`LuckyWheel.cs`](given-programs/ch07-lucky-wheel/LuckyWheel.cs). **Három hiba** van benne, de így, ahogy van, egyiket sem tudod teszttel kimutatni.
 
-```csharp
-// Szerencsekerék egy kávézóban
-//   - 8 és 20 óra között lehet pörgetni (20:00-kor már nem), máskor InvalidOperationException jár;
-//   - a kerék 1 és 10 közötti számot ad: 1 = ingyen kávé, 2-4 = 20% kupon, a többi = nem nyert;
-//   - pénteken 18 órától jobb az esély: 1-2 = ingyen kávé, 3-7 = 20% kupon.
-public class LuckyWheel
-{
-    public string Spin()
-    {
-        DateTime now = DateTime.Now;
-        if (now.Hour < 8 || now.Hour > 20)
-        {
-            throw new InvalidOperationException("A kerék 8 és 20 óra között forog.");
-        }
+**A szabály:**
 
-        int number = new Random().Next(1, 10);
-        bool isFridayEvening = now.DayOfWeek == DayOfWeek.Friday && now.Hour > 18;
-
-        if (number <= (isFridayEvening ? 2 : 1))
-        {
-            return "ingyen kávé";
-        }
-        if (number <= (isFridayEvening ? 7 : 4))
-        {
-            return "20% kupon";
-        }
-        return "nem nyert";
-    }
-}
-```
+- 8 és 20 óra között lehet pörgetni (20:00-kor már nem), máskor `InvalidOperationException` jár;
+- a kerék 1 és 10 közötti számot ad: 1 = ingyen kávé, 2–4 = 20% kupon, a többi = nem nyert;
+- pénteken 18 órától jobb az esély: 1–2 = ingyen kávé, 3–7 = 20% kupon.
 
 **Előbb értsd meg:**
 
@@ -4468,7 +4295,7 @@ A fejezet elve: **a fájlt és az adatbázist a lehető legkésőbb vond be.** A
 
 **Cél:** a C#-jegyzet 9.3 feladatában egy CSV-fájl minden sora egy társasjáték. A beolvasás tesztelt részéhez egyetlen fájlra sem lesz szükség.
 
-**A tesztelt osztályok:**
+**A tesztelt osztályok** ([`BoardGame.cs`](samples/ch08-1-board-games/BoardGames/BoardGame.cs) és [`BoardGameParser.cs`](samples/ch08-1-board-games/BoardGames/BoardGameParser.cs)):
 
 ```csharp
 public record BoardGame(string Title, int MinPlayers, int MaxPlayers, int Minutes, int Price, double Rating);
@@ -4547,7 +4374,7 @@ public static class BoardGameParser
 
 **Cél:** a program most már menti is a társasjátékokat. Az a jó mentés, amelyet a saját programod vissza tud olvasni. Ezt ellenőrzöd, továbbra is fájl nélkül.
 
-**A tesztelt osztály** (a 8.1 feladat megoldása mellé):
+**A tesztelt osztály** (a 8.1 feladat megoldása mellé; [`BoardGameStore.cs`](samples/ch08-1-board-games/BoardGames/BoardGameStore.cs)):
 
 ```csharp
 using System.Globalization;
@@ -4634,7 +4461,7 @@ public static class BoardGameStore
 
 **Cél:** maradt még, amit csak igazi fájllal lehet ellenőrizni: mi történik, ha nincs meg a fájl; jó-e az ékezetek kódolása; tényleg felülírja-e a régit, és mi lesz a régi adattal, ha a mentés nem sikerül. Ehhez öt teszt kell.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`BoardGameFile.cs`](samples/ch08-1-board-games/BoardGames/BoardGameFile.cs)):
 
 ```csharp
 public class BoardGameFile
@@ -4753,11 +4580,9 @@ public void Save(List<BoardGame> games)
 
 **Cél:** a C#-jegyzet 26.6 feladatának kölcsönzőjében az SQL-utasításokat csak igazi adatbázis tudja ellenőrizni. Az SQLite szerencsére a memóriában is elfut, így minden teszt kap egy sajátot, a másodperc törtrésze alatt.
 
-**A tesztelt osztály** (a feladat egyszerűsített változata; a projekthez a `Microsoft.Data.Sqlite` csomag kell):
+**A tesztelt osztály** a feladat egyszerűsített változata ([`RentalDb.cs`](samples/ch08-4-rental-db/Rental.Core/RentalDb.cs)); a projekthez a `Microsoft.Data.Sqlite` csomag kell. Az osztály csak a kapcsolati szöveget jegyzi meg, és minden művelethez új kapcsolatot nyit:
 
 ```csharp
-using Microsoft.Data.Sqlite;
-
 public class RentalDb
 {
     private readonly string connectionString;
@@ -4767,60 +4592,6 @@ public class RentalDb
         this.connectionString = connectionString;
     }
 
-    public void CreateTables()
-    {
-        Execute("CREATE TABLE items (code TEXT PRIMARY KEY, type TEXT NOT NULL)");
-        Execute(@"CREATE TABLE rentals (id INTEGER PRIMARY KEY, item_code TEXT NOT NULL,
-                                        start_time TEXT NOT NULL, end_time TEXT)");
-    }
-
-    public void AddItem(string code, string type)
-    {
-        Execute("INSERT INTO items (code, type) VALUES ($code, $type)", ("$code", code), ("$type", type));
-    }
-
-    public void StartRental(string code, TimeOnly start)
-    {
-        if (!GetFreeItems().Contains(code))
-        {
-            throw new InvalidOperationException($"A(z) {code} nem adható ki.");
-        }
-        Execute("INSERT INTO rentals (item_code, start_time) VALUES ($code, $start)",
-            ("$code", code), ("$start", start.ToString("HH:mm")));
-    }
-
-    public void EndRental(string code, TimeOnly end)
-    {
-        Execute("UPDATE rentals SET end_time = $end WHERE item_code = $code AND end_time IS NULL",
-            ("$code", code), ("$end", end.ToString("HH:mm")));
-    }
-
-    public string GetItemType(string code)
-    {
-        using SqliteConnection connection = Open();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT type FROM items WHERE code = $code";
-        command.Parameters.AddWithValue("$code", code);
-        return (string)command.ExecuteScalar();
-    }
-
-    public List<string> GetFreeItems()
-    {
-        using SqliteConnection connection = Open();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = @"
-            SELECT code FROM items
-            WHERE code NOT IN (SELECT item_code FROM rentals WHERE end_time IS NULL)
-            ORDER BY code";
-        using SqliteDataReader reader = command.ExecuteReader();
-        List<string> codes = [];
-        while (reader.Read())
-        {
-            codes.Add(reader.GetString(0));
-        }
-        return codes;
-    }
-
     private SqliteConnection Open()
     {
         SqliteConnection connection = new(connectionString);
@@ -4828,17 +4599,89 @@ public class RentalDb
         return connection;
     }
 
-    private void Execute(string sql, params (string Name, string Value)[] parameters)
+    // …
+}
+```
+
+Az eredmény nélküli utasításokat (`CREATE`, `INSERT`, `UPDATE`) egy közös segédmetódus futtatja. A paramétereket név–érték párokban kapja:
+
+```csharp
+private void Execute(string sql, params (string Name, string Value)[] parameters)
+{
+    using SqliteConnection connection = Open();
+    using SqliteCommand command = connection.CreateCommand();
+    command.CommandText = sql;
+    foreach ((string name, string value) in parameters)
     {
-        using SqliteConnection connection = Open();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = sql;
-        foreach ((string name, string value) in parameters)
-        {
-            command.Parameters.AddWithValue(name, value);
-        }
-        command.ExecuteNonQuery();
+        command.Parameters.AddWithValue(name, value);
     }
+    command.ExecuteNonQuery();
+}
+```
+
+Erre épül a két tábla és az eszközök felvétele:
+
+```csharp
+public void CreateTables()
+{
+    Execute("CREATE TABLE items (code TEXT PRIMARY KEY, type TEXT NOT NULL)");
+    Execute(@"CREATE TABLE rentals (id INTEGER PRIMARY KEY, item_code TEXT NOT NULL,
+                                    start_time TEXT NOT NULL, end_time TEXT)");
+}
+
+public void AddItem(string code, string type)
+{
+    Execute("INSERT INTO items (code, type) VALUES ($code, $type)", ("$code", code), ("$type", type));
+}
+```
+
+A kölcsönzés addig tart, amíg a sorában az `end_time` üres (`NULL`). Ami kint van, azt nem lehet újra kiadni:
+
+```csharp
+public void StartRental(string code, TimeOnly start)
+{
+    if (!GetFreeItems().Contains(code))
+    {
+        throw new InvalidOperationException($"A(z) {code} nem adható ki.");
+    }
+    Execute("INSERT INTO rentals (item_code, start_time) VALUES ($code, $start)",
+        ("$code", code), ("$start", start.ToString("HH:mm")));
+}
+
+public void EndRental(string code, TimeOnly end)
+{
+    Execute("UPDATE rentals SET end_time = $end WHERE item_code = $code AND end_time IS NULL",
+        ("$code", code), ("$end", end.ToString("HH:mm")));
+}
+```
+
+Végül a két lekérdezés: egy eszköz típusa, és a szabad eszközök listája.
+
+```csharp
+public string GetItemType(string code)
+{
+    using SqliteConnection connection = Open();
+    using SqliteCommand command = connection.CreateCommand();
+    command.CommandText = "SELECT type FROM items WHERE code = $code";
+    command.Parameters.AddWithValue("$code", code);
+    return (string)command.ExecuteScalar();
+}
+
+public List<string> GetFreeItems()
+{
+    using SqliteConnection connection = Open();
+    using SqliteCommand command = connection.CreateCommand();
+    command.CommandText = @"
+        SELECT code FROM items
+        WHERE code NOT IN (SELECT item_code FROM rentals WHERE end_time IS NULL)
+        ORDER BY code";
+    using SqliteDataReader reader = command.ExecuteReader();
+    List<string> codes = [];
+    while (reader.Read())
+    {
+        codes.Add(reader.GetString(0));
+    }
+    return codes;
 }
 ```
 
@@ -4908,7 +4751,7 @@ Az utolsó sor a legfontosabb. Írj egy hatodik tesztet, amely ezt is elkapja: k
 
 **Cél:** két osztály, mindkettőnek zöldek a tesztjei. Összekapcsolva mégis azt állítják, hogy egy hatkilométeres túra két hónapig tart.
 
-**A két osztály, és ami összeköti őket:**
+**A két osztály, és ami összeköti őket** ([`TrackFile.cs`](samples/ch08-5-hiking/Hiking/TrackFile.cs), [`HikePlanner.cs`](samples/ch08-5-hiking/Hiking/HikePlanner.cs) és [`HikeReport.cs`](samples/ch08-5-hiking/Hiking/HikeReport.cs)):
 
 ```csharp
 public static class TrackFile
@@ -4998,7 +4841,7 @@ Egyik osztály sem hibás önmagában: az egyik méterben, a másik kilométerbe
 - **Igazi adatbázis:** SQLite a memóriában, egy végig nyitva tartott kapcsolattal.
 - **Sok gyors egységteszt, kevés integrációs teszt.** Az utóbbiakat `[Trait]` jelöli.
 
-A fejezet mintája kicsiben:
+A fejezet mintája kicsiben ([`samples/ch08-summary`](samples/ch08-summary/)):
 
 ```csharp
 public static class HighScores
@@ -5041,7 +4884,7 @@ public class HighScoresTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch08-quiz`](samples/ch08-quiz/).
 
 **1.** Teendőlista: melyik teszt zöld, melyik piros? A pirosaknál a program hibás, vagy a teszt? (Figyelj: a `TodoItem` osztály, nem rekord.)
 
@@ -5121,44 +4964,14 @@ public class TodoFileTests
 
 ## Kapott program: meteorológiai állomás
 
-A `WeatherStation.cs` és a hozzá való `weather.csv` a jegyzet `given-programs/ch08-weather-station` mappájában van. A szabály a fájl elején áll. **Három hiba** van benne, és a konstruktora egy beégetett nevű fájlt olvas.
+A program egy hét napi középhőmérsékleteiből készít jelentést: [`WeatherStation.cs`](given-programs/ch08-weather-station/WeatherStation.cs), az adatai: [`weather.csv`](given-programs/ch08-weather-station/weather.csv). **Három hiba** van benne, és a konstruktora egy beégetett nevű fájlt olvas.
 
-```csharp
-// Meteorológiai állomás: a weather.csv fájl napi középhőmérsékleteiből készít jelentést.
-//   - a fájl első sora fejléc; utána soronként: dátum;hőmérséklet (tizedesponttal), például 2027-01-14;-3.5
-//   - az üres sorokat ki kell hagyni;
-//   - WarmestDay: a legmelegebb nap dátuma (ha több is van, az első);
-//   - FrostDayCount: a 0 fok alatti napok száma; Average: az átlag.
-public class WeatherStation
-{
-    public string WarmestDay { get; private set; } = "";
-    public int FrostDayCount { get; private set; }
-    public double Average { get; private set; }
+**A szabály:**
 
-    public WeatherStation()
-    {
-        string[] lines = File.ReadAllLines("weather.csv");
-        double sum = 0;
-        double max = 0;
-        for (int i = 1; i < lines.Length; i++)
-        {
-            string[] parts = lines[i].Split(';');
-            double temperature = double.Parse(parts[1]);
-            sum += temperature;
-            if (temperature > max)
-            {
-                max = temperature;
-                WarmestDay = parts[0];
-            }
-            if (temperature < 0)
-            {
-                FrostDayCount++;
-            }
-        }
-        Average = sum / (lines.Length - 1);
-    }
-}
-```
+- a fájl első sora fejléc; utána soronként dátum és hőmérséklet, tizedesponttal, például `2027-01-14;-3.5`;
+- az üres sorokat ki kell hagyni;
+- `WarmestDay`: a legmelegebb nap dátuma (ha több is van, az első);
+- `FrostDayCount`: a 0 fok alatti napok száma; `Average`: az átlag.
 
 **Előbb értsd meg:**
 
@@ -5327,7 +5140,7 @@ public static string Format(int minutes)
 
 Ezt az átírást nyugodtan megtehetted: öt korábbi eset figyelt arra, hogy ne romoljon el semmi.
 
-**6. kör.** Új `[Fact]`: −1-re `ArgumentOutOfRangeException`. Piros, mert nem dobott semmit. A javítás a metódus első sora: `ArgumentOutOfRangeException.ThrowIfNegative(minutes);`
+**6. kör.** Új `[Fact]`: −1-re `ArgumentOutOfRangeException`. Piros, mert nem dobott semmit. A javítás a metódus első sora: `ArgumentOutOfRangeException.ThrowIfNegative(minutes);` A kész metódus: [`DurationText.cs`](samples/ch09-1-duration-text/Durations/DurationText.cs), a hét teszteset: [`DurationTextTests.cs`](samples/ch09-1-duration-text/Durations.Tests/DurationTextTests.cs).
 
 **Ellenőrizd:**
 
@@ -5454,7 +5267,7 @@ Ha valamelyik rontás után minden zöld maradt, a listádról hiányzott egy es
 
 **Cél:** egy fénymásoló árszámítása jól működik, de alig olvasható. Átírod, és tesztek figyelik, hogy közben egyetlen ár se változzon.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`CopyShop.cs`](samples/ch09-4-copy-shop/Copying/CopyShop.cs)):
 
 ```csharp
 public static class CopyShop
@@ -5491,6 +5304,11 @@ public static class CopyShop
                 }
             }
         }
+```
+
+És a metódus vége:
+
+```csharp
         if (d == true)
         {
             x = x - x / 10;
@@ -5555,7 +5373,7 @@ public static class CopyShop
 - **A példa kérdéseket szül.** Kérdezz, vagy dönts, és a döntést írd le tesztként.
 - **Refaktorálni csak zöld tesztekkel szabad.** Ha nincs teszt, előbb rögzítőt írj.
 
-A fejezet mintája kicsiben:
+A fejezet mintája kicsiben ([`samples/ch09-summary`](samples/ch09-summary/)):
 
 ```csharp
 public class StarsTests
@@ -5598,7 +5416,7 @@ public static class Stars
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch09-quiz`](samples/ch09-quiz/).
 
 **1.** Egy TDD-munka közepén járunk. A program eddig ennyit tud:
 
@@ -5643,71 +5461,15 @@ d) A G eset helyes elvárás? Kitől kérdeznéd meg?
 
 ## Kapott program: ajándékkártya
 
-Most fordítva: a **teszteket** kapod meg, a program hiányzik. A `GiftCardTests.cs` a jegyzet `given-programs/ch09-gift-card` mappájában van, a szabály a fájl elején áll.
+Most fordítva: a **teszteket** kapod meg, a program hiányzik. A fájl: [`GiftCardTests.cs`](given-programs/ch09-gift-card/GiftCardTests.cs).
 
-```csharp
-// Ajándékkártya: a tesztek készen vannak, a GiftCard osztályt te írod meg.
-//
-// A szabály:
-// - A kártya egy kezdő egyenleggel és egy utolsó érvényes nappal készül.
-// - A Pay a kártyáról fizet. Ha az egyenleg kevés, elfogyasztja, és visszaadja, mennyit kell még készpénzben fizetni.
-// - Az utolsó napon a kártya még érvényes. Utána a fizetés kivételt dob, az egyenleg nem változik.
-// - Fizetni és feltölteni csak pozitív összeget lehet.
-// - A TopUp feltölti a kártyát. Az egyenleg legfeljebb 50 000 Ft lehet; ami fölé vinné, azt elutasítja.
+**A szabály:**
 
-namespace Gifts.Tests;
-
-public class GiftCardTests
-{
-    private static readonly DateOnly lastDay = new(2027, 6, 30);
-    private readonly GiftCard card = new(10_000, lastDay);
-
-    [Fact]
-    public void NewCard_KeepsBalance()
-    {
-        Assert.Equal(10_000, card.Balance);
-    }
-
-    [Fact]
-    public void Pay_EnoughBalance_NothingLeftToPay()
-    {
-        int left = card.Pay(4_000, lastDay.AddDays(-30));
-
-        Assert.Equal(0, left);
-        Assert.Equal(6_000, card.Balance);
-    }
-
-    [Fact]
-    public void Pay_MoreThanBalance_ReturnsRest()
-    {
-        int left = card.Pay(12_500, lastDay.AddDays(-30));
-
-        Assert.Equal(2_500, left);
-        Assert.Equal(0, card.Balance);
-    }
-
-    [Fact]
-    public void Pay_OnLastDay_IsAccepted()
-    {
-        Assert.Equal(0, card.Pay(1_000, lastDay));
-    }
-
-    [Fact]
-    public void Pay_AfterLastDay_ThrowsAndKeepsBalance()
-    {
-        Assert.Throws<InvalidOperationException>(() => card.Pay(1_000, lastDay.AddDays(1)));
-        Assert.Equal(10_000, card.Balance);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-500)]
-    public void Pay_NotPositive_Throws(int amount)
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => card.Pay(amount, lastDay.AddDays(-30)));
-    }
-}
-```
+- A kártya egy kezdő egyenleggel és egy utolsó érvényes nappal készül.
+- A `Pay` a kártyáról fizet. Ha az egyenleg kevés, elfogyasztja, és visszaadja, mennyit kell még készpénzben fizetni.
+- Az utolsó napon a kártya még érvényes. Utána a fizetés kivételt dob, az egyenleg nem változik.
+- Fizetni és feltölteni csak pozitív összeget lehet.
+- A `TopUp` feltölti a kártyát. Az egyenleg legfeljebb 50 000 Ft lehet; ami fölé vinné, azt elutasítja.
 
 **Előbb értsd meg:**
 
@@ -5771,7 +5533,7 @@ A második fele egy mérőszámról szól. A kódlefedettség megmutatja, a prog
 
 > **1. hibajegy.** Az éjszakai műszak munkaideje negatív. A 22:00-tól 06:00-ig tartó műszakra −960 percet ír, pedig 8 óra.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`WorkTime.cs`](samples/ch10-1-work-time/Work/WorkTime.cs)):
 
 ```csharp
 public static class WorkTime
@@ -5858,7 +5620,7 @@ public void Minutes_NightShift_CrossesMidnight()
 
 **Cél:** a C#-jegyzet 7.3 feladatában két busz menetrendjét fésülted össze. Ebben a változatban van egy hiba, és csak annyit tudsz: a valódi menetrendből eltűnt egy indulás. 18 szám közül kell megtalálnod, melyik, és miért.
 
-**A tesztelt osztály** (az időpontok percben, éjféltől számolva):
+**A tesztelt osztály** ([`Timetable.cs`](samples/ch10-2-bus-timetable/Buses/Timetable.cs); az időpontok percben, éjféltől számolva):
 
 ```csharp
 public static class Timetable
@@ -5958,7 +5720,7 @@ A javítás egy törlés: valaki ki akarta szűrni az ismétlődéseket. Két bu
 
 **Cél:** megméred, hogy a tesztjeid a program mekkora részét futtatták le, és megkeresed, mi maradt ki.
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`Irrigation.cs`](samples/ch10-3-irrigation/Garden/Irrigation.cs)):
 
 ```csharp
 public static class Irrigation
@@ -6036,7 +5798,7 @@ A legerősebb bizonyíték: próbáld ki ezt a **három** esetet a fenti négy h
 
 **A szabály:** egy doboz 8 m²-re elég. Két rétegnél a felület duplán számít. Csak egész dobozt lehet venni, legalább egyet. **A festéknek elégnek kell lennie.**
 
-**A tesztelt osztály:**
+**A tesztelt osztály** ([`PaintOrder.cs`](samples/ch10-4-paint-order/Painting/PaintOrder.cs)):
 
 ```csharp
 public static class PaintOrder
@@ -6123,7 +5885,7 @@ public void Cans_Runs()
 - **Sor- és áglefedettség:** azt mutatja, mi **nem** futott le.
 - **100% nem jelent hibátlant.** A határértéket, a hiányzó szabályt és a hiányzó `Assert`-et nem látja.
 
-A fejezet mintája kicsiben:
+A fejezet mintája kicsiben ([`samples/ch10-summary`](samples/ch10-summary/)):
 
 ```csharp
 public static class Statistics
@@ -6161,7 +5923,7 @@ public class StatisticsTests
 
 ## Zöld vagy piros?
 
-Először gondold végig, csak utána futtasd!
+Először gondold végig, csak utána futtasd! A kérdés kódja kész projektként is megnyitható: [`samples/ch10-quiz`](samples/ch10-quiz/).
 
 **1.** Beléptetőkapu, kapcsos zárójelek nélkül. A behúzás megtéveszthet!
 
@@ -6218,60 +5980,18 @@ d) Írd át úgy, hogy minden ág kapcsos zárójelek közé kerüljön. Hogyan 
 
 ## Kapott program: hűségkártya
 
-A `LoyaltyCard.cs` a jegyzet `given-programs/ch10-loyalty-card` mappájában van, a szabály a fájl elején áll. Négy hibajegy érkezett:
+A fájl: [`LoyaltyCard.cs`](given-programs/ch10-loyalty-card/LoyaltyCard.cs). Négy hibajegy érkezett:
 
 > 1. „Pontosan 10 000 Ft-ért vásároltam, és csak 100 pontot kaptam.”
 > 2. „199 Ft-ért vásároltam, és 2 pont helyett csak 1-et kaptam.”
 > 3. „600 pontom volt, ezüst fokozattal. Elköltöttem a pontjaimat, és alap fokozatú lettem.”
 > 4. „400 pontom volt, és egy 300 Ft-os terméknél 300 pontot vont le.”
 
-```csharp
-// Hűségkártya. A szabály:
-// - Minden teljes 100 Ft után 1 pont jár. A legalább 10 000 Ft-os vásárlás dupla pontot ér.
-// - A fokozat az összes valaha szerzett ponttól függ: 500-tól ezüst, 1000-től arany. A beváltás nem ront rajta.
-// - Fizetéskor 1 pont 1 Ft-ot ér, de az árnak legfeljebb a fele (lefelé kerekítve) fizethető ponttal.
+**A szabály:**
 
-public class LoyaltyCard
-{
-    public int Points { get; private set; }
-    public int TotalPoints { get; private set; }
-
-    public string Level
-    {
-        get
-        {
-            if (Points >= 1000)
-            {
-                return "arany";
-            }
-            if (Points >= 500)
-            {
-                return "ezüst";
-            }
-            return "alap";
-        }
-    }
-
-    public void AddPurchase(int price)
-    {
-        int points = price / 100;
-        if (price > 10_000)
-        {
-            points *= 2;
-        }
-        Points += points;
-        TotalPoints += points;
-    }
-
-    // visszaadja, mennyit kell még pénzben fizetni
-    public int PayWithPoints(int price)
-    {
-        int used = Math.Min(Points, price);
-        Points -= used;
-        return price - used;
-    }
-}
-```
+- Minden teljes 100 Ft után 1 pont jár. A legalább 10 000 Ft-os vásárlás dupla pontot ér.
+- A fokozat az összes valaha szerzett ponttól függ: 500-tól ezüst, 1000-től arany. A beváltás nem ront rajta.
+- Fizetéskor 1 pont 1 Ft-ot ér, de az árnak legfeljebb a fele (lefelé kerekítve) fizethető ponttal.
 
 **Előbb értsd meg:**
 
@@ -6326,13 +6046,13 @@ Ebben a fejezetben nincs új `Assert`. Egy egész programot kapsz, amelyet valak
 
 Dolgozhattok párban is: az egyik a tagokat és a klubot teszteli, a másik a kölcsönzést és a fájlt, a végén pedig átnézitek egymás tesztjeit.
 
-**A kapott program:** a `given-programs/ch11-game-club` mappában egy teljes megoldást találsz.
+**A kapott program:** a [`given-programs/ch11-game-club`](given-programs/ch11-game-club/) mappában egy teljes megoldást találsz ([`GameClub.slnx`](given-programs/ch11-game-club/GameClub.slnx)).
 
 | Hol? | Mi van benne? |
 |---|---|
-| `requirements.md` | a megrendelő követelményei, K1-től K8-ig számozva |
-| `GameClub.Core` | az osztályok: `Game`, `Member`, `Loan`, `Club`, `GameFile` |
-| `GameClub.App` | a konzolos felület és a `games.csv` |
+| [`requirements.md`](given-programs/ch11-game-club/requirements.md) | a megrendelő követelményei, K1-től K8-ig számozva |
+| [`GameClub.Core`](given-programs/ch11-game-club/GameClub.Core/) | az osztályok: `Game`, `Member`, `Loan`, `Club`, `GameFile` |
+| [`GameClub.App`](given-programs/ch11-game-club/GameClub.App/) | a konzolos felület és a [`games.csv`](given-programs/ch11-game-club/GameClub.App/games.csv) |
 
 Tesztprojekt nincs. Az osztályokban **öt hiba** van, a felületen pedig továbbiak: azokat kézi teszttel fogod megtalálni.
 

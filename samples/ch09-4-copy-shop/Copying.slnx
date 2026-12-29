@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Copying/Copying.csproj" />
+  <Project Path="Copying.Tests/Copying.Tests.csproj" />
+</Solution>

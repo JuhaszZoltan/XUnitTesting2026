@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Converters/Converters.csproj" />
+  <Project Path="Converters.Tests/Converters.Tests.csproj" />
+</Solution>

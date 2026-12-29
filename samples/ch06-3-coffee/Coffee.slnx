@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Coffee/Coffee.csproj" />
+  <Project Path="Coffee.Core/Coffee.Core.csproj" />
+  <Project Path="Coffee.Tests/Coffee.Tests.csproj" />
+</Solution>

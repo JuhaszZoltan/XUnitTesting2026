@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SwimmingPool/SwimmingPool.csproj" />
+  <Project Path="SwimmingPool.Tests/SwimmingPool.Tests.csproj" />
+</Solution>

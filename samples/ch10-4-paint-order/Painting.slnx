@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Painting/Painting.csproj" />
+  <Project Path="Painting.Tests/Painting.Tests.csproj" />
+</Solution>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LeapYear/LeapYear.csproj" />
+  <Project Path="LeapYear.Tests/LeapYear.Tests.csproj" />
+</Solution>

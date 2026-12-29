@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Trip/Trip.csproj" />
+  <Project Path="Trip.Core/Trip.Core.csproj" />
+  <Project Path="Trip.Tests/Trip.Tests.csproj" />
+</Solution>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LibraryFees/LibraryFees.csproj" />
+  <Project Path="LibraryFees.Tests/LibraryFees.Tests.csproj" />
+</Solution>

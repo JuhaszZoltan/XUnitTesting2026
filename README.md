@@ -2,14 +2,14 @@
 
 Jegyzet és feladatgyűjtemény C# programok automatikus teszteléséhez, .NET 10-hez. Az első `[Fact]`-től a tesztelhető programszerkezeten át a tesztvezérelt fejlesztésig és a tesztdokumentációig vezet, konzolos és Windows Forms programokon. Annak szól, aki metódust és egyszerű osztályt már írt C#-ban; tesztelni még nem kell tudnia.
 
-**Verzió:** [0.11](https://github.com/JuhaszZoltan/XUnitTesting2026/releases/tag/v0.11) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
+**Verzió:** [0.11.1](https://github.com/JuhaszZoltan/XUnitTesting2026/releases/tag/v0.11.1) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
 **Legfrissebb verzió:** <https://github.com/JuhaszZoltan/XUnitTesting2026/releases/latest>
 
 A kiadás oldaláról két fájl tölthető le (a név végén a verziószám áll):
 
 - `XUnitTestingNotes2026ByJZv….pdf`: a jegyzet;
-- `XUnitTestingFiles2026ByJZv….zip`: a feladatok fájljai, vagyis a `given-programs` mappa.
+- `XUnitTestingFiles2026ByJZv….zip`: a feladatok fájljai, vagyis a `given-programs` és a `samples` mappa.
 
 ## Jegyzet
 
@@ -35,6 +35,10 @@ A legtöbb feladat a [C# konzolos programozás](https://github.com/JuhaszZoltan/
 
 A teszt akkor jó, ha a hibás programnál elbukik. Ezért szinte minden feladat arra is kér, hogy rontsd el a programot, és nézd meg, észreveszi-e valamelyik teszt. A feladatokhoz nincs mintamegoldás: a leírás és az **Ellenőrizd** táblázat együtt megmutatja, mikor jó a munkád.
 
+## Mintaprogramok
+
+A [samples](samples/) mappában a jegyzetben szereplő programok teljes kódja van, megjegyzésekkel, feladatonként egy megnyitható `.slnx` fájllal. A jegyzet darabonként magyarázza őket, és fájlnévvel, sorszámmal hivatkozik rájuk. A tesztprojektben az a teszt van benne, amelyet a szöveg megmutat, vagy az első; a többi a feladat.
+
 ## Amit még nem próbáltunk ki
 
 A mintakódok és a tesztek lefutottak, a Visual Studio néhány ablakát azonban eddig csak a Microsoft leírása alapján írtuk le: a *Generate…* menüpontokat (9.1), a *Run Tests After Build* beállítást (9.4), a teszt hibakeresését a *Test Explorer* ablakból (10.2) és a kódlefedettség ablakát (10.3). Ha nálad mást mutat, a feladat attól még megoldható.
@@ -46,6 +50,8 @@ XUnitTesting2026/
 ├── xunit-testing-notes.md    a jegyzet (a forrás, ebből készül a PDF)
 ├── given-programs/           a fejezetvégi „Kapott program” feladatok fájljai
 │   └── README.md             melyik mappa melyik fejezethez tartozik
+├── samples/                  a jegyzet mintaprogramjai, feladatonként egy mappában
+│   └── README.md             melyik minta melyik feladathoz tartozik
 ├── img/                      az iskolák címere a borítóhoz és két képernyőkép
 ├── tools/
 │   ├── build.sh              a PDF újraépítése

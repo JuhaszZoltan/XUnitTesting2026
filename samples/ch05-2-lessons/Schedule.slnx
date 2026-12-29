@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Schedule/Schedule.csproj" />
+  <Project Path="Schedule.Tests/Schedule.Tests.csproj" />
+</Solution>
